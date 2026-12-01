@@ -1,0 +1,16 @@
+# a_true
+m=8 k=7 N=16 mode=wit2LSPBZ items=20388950 nodes=[104, 13113, 1345279, 6902601, 8965012, 244810, 0] leafc=2349 units=863666093 witnodes=232342 sortnodes=23458 measprune=13 lazyp=14555290 maxlastw=617 fails=0 pfails=0 status=RESOLVED-TRUE
+m=9 k=7 N=17 mode=wit2LSPBZ items=4817096 nodes=[81, 6234, 298271, 1390372, 2359657, 53766, 0] leafc=1224 units=143974963 witnodes=136118 sortnodes=7611 measprune=64 lazyp=3400961 maxlastw=217 fails=0 pfails=0 status=RESOLVED-TRUE
+m=10 k=7 N=18 mode=wit2LSPBZ items=2247779 nodes=[70, 3864, 100089, 616508, 1071981, 37275, 0] leafc=357 units=63350659 witnodes=115525 sortnodes=3630 measprune=170 lazyp=1412167 maxlastw=242 fails=0 pfails=0 status=RESOLVED-TRUE
+m=11 k=7 N=19 mode=wit2LSPBZ items=1382857 nodes=[63, 2705, 51351, 352564, 657007, 18163, 0] leafc=573 units=39750113 witnodes=113776 sortnodes=2029 measprune=312 lazyp=781441 maxlastw=241 fails=0 pfails=0 status=RESOLVED-TRUE
+m=12 k=7 N=20 mode=wit2LSPBZ items=1064985 nodes=[60, 2191, 35196, 243072, 511880, 14841, 0] leafc=363 units=31924913 witnodes=116033 sortnodes=975 measprune=582 lazyp=549861 maxlastw=253 fails=0 pfails=0 status=RESOLVED-TRUE
+m=13 k=7 N=21 mode=wit2LSPBZ items=925171 nodes=[57, 1860, 27470, 189986, 448326, 16672, 0] leafc=431 units=28921162 witnodes=121099 sortnodes=783 measprune=1057 lazyp=444007 maxlastw=179 fails=0 pfails=0 status=RESOLVED-TRUE
+TOTAL k=7 m=8..13 shift=0 mode=wit2LSPBZ units=1171587903 nodes+leaf=25987848 items=30826838
+# b_true
+m=8 k=7 N=16 calls=2915839 units=696211921 fails=0 status=RESOLVED-TRUE
+m=9 k=7 N=17 calls=707628 units=117020385 fails=0 status=RESOLVED-TRUE
+m=10 k=7 N=18 calls=417903 units=51972868 fails=0 status=RESOLVED-TRUE
+m=11 k=7 N=19 calls=300579 units=33272772 fails=0 status=RESOLVED-TRUE
+m=12 k=7 N=20 calls=257472 units=27161071 fails=0 status=RESOLVED-TRUE
+m=13 k=7 N=21 calls=240474 units=24923354 fails=0 status=RESOLVED-TRUE
+TOTAL k=7 m=8..13 shift=0 bug=0 units=950562371 fails=0

@@ -1,0 +1,495 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,array}
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\nd}[1]{\lVert #1\rVert}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\SA}{\Sigma_A}
+\newcommand{\SB}{\Sigma_B}
+% single place for the repository address and DOI
+\newcommand{\repo}{\texttt{github.com/ElVec1o/lonely-runner-time-windows}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist{nosep}
+\sloppy
+\title{The window statement for eight speeds holds for all large $m$\\[2pt]\large Proof document (computer-assisted; the theorem is also verified in Lean)}
+\author{Vico Bonfioli}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For $N=m+9$ and the window $I=[\frac1N,\frac{N-1}{mN}]$ we prove that for every sufficiently large $m$ and all positive integers $w_1,\dots,w_8$ some $t\in I$ satisfies $\nd{w_it}\ge1/N$ for all $i$. The threshold is not effective. The proof given here combines hand lemmas with two computer-assisted steps: a complete enumeration of a finite covering problem, and polynomial certificates for $455$ families of eight speeds. This document accompanies both the full version~\cite{EE} and the short version~\cite{EEs} of the paper \emph{Eight added speeds, but not nine}; theorem and lemma numbers cited here are those of the full version. With the result proved there that for each $k\ge9$ the window statement fails for infinitely many $m$, it follows that the window statement holds for all large $m$ exactly when $k\le8$. The theorem, this consequence and the two failure theorems used for it are verified in Lean~4; the modules were rebuilt from a fresh copy of the sources on the same machine, with prebuilt Mathlib packages. The Lean proof does not follow this document in every detail. Differences noted by the AI run that formalized it are listed in Section~\ref{sec:statement}; no review has compared the two, and the list may be incomplete. Lean's replay tool \texttt{leanchecker} was run on $30$ of the $6109$ modules only. No human has checked any part and nothing is refereed. The sources are at \repo.
+\end{abstract}
+
+\paragraph{Status.} Hand lemmas: written in full below. Computer-assisted steps: Theorems~\ref{thm:enum} and~\ref{thm:cert}, stated precisely with the completeness and soundness arguments; the programs are listed in Appendix~\ref{app:record} with the limits of their independence. Lean: Theorem~\ref{thm:main} is the Lean theorem \texttt{J8.J8\_main}, and Corollary~\ref{cor:main} is \texttt{PX.thresholds\_sets} (also \texttt{PX.two\_thresholds\_eight}); the saved build log lists no axioms other than \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}. So their correctness does not rest on the programs or reviews listed in this document. The text of this document is not what Lean checks, and statements here that differ from the Lean ones are not thereby verified. The threshold $m_0$ is not effective. All proofs, programs, reviews and this text were produced by AI systems (Claude models, Anthropic) at the direction of Vico Bonfioli, from whom the questions and research directions came; no human has checked any part, and nothing has been refereed. A limited literature search was made on 30 November 2026 (Section~\ref{sec:prior}); nothing here is a claim of priority, and nothing is claimed as new in method.
+
+\tableofcontents
+
+\section{Statement}\label{sec:statement}
+
+For real $x$ let $\nd{x}$ be the distance to the nearest integer. Throughout, $k\ge1$ and $m\ge1$ are integers and $N=m+k+1$. A \emph{speed} is a positive integer; $v$ is \emph{good} at $t$ if $\nd{vt}\ge 1/N$ and \emph{bad} otherwise. The \emph{window} is $I_k(m)=[\frac1N,\frac{N-1}{mN}]$, of length $k/(mN)$. The \emph{window statement} $J(k,m)$ says: for all speeds $w_1,\dots,w_k$ some $t\in I_k(m)$ makes every $w_i$ good. These are the definitions of~\cite{EE}.
+
+From Section~\ref{sec:elem} to Section~\ref{sec:proof} we fix $k=8$, so $N=m+9$ and $I=I_8(m)=[\frac1N,\frac{N-1}{(N-9)N}]$. For a speed $v$,
+\[
+B(v)=\{t:\nd{vt}<1/N\}=\bigsqcup_{z\in\ZZ}E(v,z),\qquad E(v,z)=\Bigl(\frac{zN-1}{Nv},\frac{zN+1}{Nv}\Bigr),
+\]
+and $E(v,z)$ is the $z$-th \emph{component} of $B(v)$. Components have length $2/(Nv)$ and consecutive components are separated by closed gaps of length $(N-2)/(Nv)$. A finite set $W$ of speeds \emph{covers} $I$ if $I\subseteq\bigcup_{w\in W}B(w)$. Thus $J(8,m)$ fails if and only if some set of at most eight speeds covers $I$. If $v\le m$ and $t\in I$ then $vt\in[\frac1N,1-\frac1N]$, so speeds $v\le m$ are good on $I$.
+
+\begin{theorem}\label{thm:main}
+There is an integer $m_0$ such that $J(8,m)$ holds for every $m\ge m_0$. The proof gives no value of $m_0$.
+\end{theorem}
+
+\begin{corollary}\label{cor:main}
+Let $E$ be the set of $k\ge1$ such that $J(k,m)$ holds for all sufficiently large $m$, and $F$ the set of $k\ge1$ such that $J(k,m)$ fails for all sufficiently large $m$. Then $E=\{1,\dots,8\}$ and $9\le\min F\le35$. In the notation of~\cite[Corollary~6]{EE}, $K_+=8$ and $9\le K_-\le35$.
+\end{corollary}
+
+\noindent The corollary uses three results of~\cite{EE}: the failure theorem for $k\ge9$ (Theorem~\ref{thm:fail} below), the failure for $k=35$ and all large $m$, and the monotonicity lemma (proved again in Section~\ref{sec:cor}). Whether $9,\dots,34$ lie in $F$ is not decided. In particular $J(7,m)$ holds for all large $m$.
+
+\paragraph{Relation to the Lean proof.} The Lean modules \texttt{J8} were written after this proof and follow its structure. The following differences were noted by the AI run that wrote them; no review has compared the two proofs, so the list may be incomplete. (i)~The certificates are checked for $N\ge2520$ (here $2535$) and the seven-speed lemma for $N\ge127$ (here $27$); for Theorem~\ref{thm:main} only ``all large $N$'' is used, and the sharper thresholds stated here are not Lean statements. (ii)~The Lean exclusion of size at most $6$ (\texttt{J8\_no\_six}) assumes the mask condition; part (E1) of Theorem~\ref{thm:enum} does not. (iii)~The Lean search follows a canonical-order variant; its completeness is proved in Lean (\texttt{search\_sound}, \texttt{lib\_complete}), while Proposition~\ref{prop:complete} here treats another branching and only sketches such a variant. Lean proves that the relevant covers lie in the lists, not the full statement of Theorem~\ref{thm:enum}. (iv)~In the measure step for degenerate speeds Lean uses slightly weaker constants, and only one of the two inclusions of part (ii) of Lemma~\ref{lem:local}. (v)~Lean takes the limit in Proposition~\ref{prop:limit} along an ultrafilter. The searches and certificates are evaluated by the Lean kernel in generated modules ($295$ in \texttt{J8/Run}, $49$ in \texttt{J8/CertData}, and \texttt{J8/CertAll}); the programs that generated them are not trusted. A later AI review of the Lean development, which was not a line-by-line review of the proofs and did not compare them with this text, ended ``sound with caveats''; it is described in~\cite{EE}.
+
+\section{Idea and outline}\label{sec:outline}
+
+This section is meant to be read on its own: every term and symbol it uses is introduced here before use. References to later numbered statements say where the proofs are; they are not needed to follow the section. Sections~\ref{sec:nf}--\ref{sec:enum} repeat the definitions in full.
+
+\paragraph{The statement.} For real $x$ let $\nd x$ be the distance from $x$ to the nearest integer. Let $m\ge1$ be an integer, $N=m+9$, and let the \emph{window} be the interval $I=[\frac1N,\frac{N-1}{mN}]$ of times. A \emph{speed} is a positive integer $v$. It is \emph{good} at a time $t$ if $\nd{vt}\ge1/N$ and \emph{bad} otherwise. A set of speeds \emph{covers} $I$ if at every $t\in I$ at least one of them is bad; a \emph{good time} of the set is a $t\in I$ at which all of them are good. $J(8,m)$ is the statement that every set of at most eight speeds has a good time.
+
+\smallskip\noindent\textbf{Theorem} (Theorem~\ref{thm:main}). \emph{There is an integer $m_0$ such that $J(8,m)$ holds for every $m\ge m_0$.} The threshold $m_0$ is \emph{not effective}: the proof gives no value for it. The proof given here is computer-assisted; the theorem is also verified in Lean (Section~\ref{sec:statement}).
+
+\paragraph{Bad intervals and rigid times.} The speed $v$ is bad exactly on the open intervals $\bigl(\frac{zN-1}{Nv},\frac{zN+1}{Nv}\bigr)$, $z\in\ZZ$; we call $z$ the \emph{index} of the interval. For an integer $0\le c\le8$ put $t_c=1/(N-c)$; it lies in $I$ if $N\ge10$. A speed is bad at $t_c$ exactly when $N-c$ divides it. In this sense the times $t_c$ are \emph{rigid}: being bad there forces a divisibility.
+
+\paragraph{Three kinds of speeds.} The \emph{pivots} are the speeds $N-a$ ($0\le a\le8$), the \emph{half-pivots} the speeds $2N-2a-1$ ($1\le a\le7$), and a speed $v$ is \emph{big} if $v>m(N-2)/8$. (In the accompanying short paper a hole is also the index, and the closed pieces called $H_c$ below are called \emph{gaps}.) For a set of speeds, $P$ denotes the set of indices $a$ of the pivots in it and $H$ the set of indices $a$ of the half-pivots in it. The integers $c\in\{0,\dots,8\}\setminus P$ are the \emph{holes}; $C$ is the set of holes. A \emph{configuration} is a pair $(P,H)$ with $P\subseteq\{0,\dots,8\}$ and $H\subseteq\{1,\dots,7\}$ such that for each $0\le c\le7$ at least one of $c\in P$, $c+1\in P$, $c\in H$ holds. For large $N$, if at most eight pivots, half-pivots and big speeds cover $I$, then their $(P,H)$ is a configuration, and the part of $I$ where all its pivots and half-pivots are good consists of one small closed piece $H_c$ around $t_c$ for each hole $c$ ($H_0$ is the single point $t_0$). So at every point of these pieces some big speed of the cover is bad.
+
+\paragraph{Rescaling a hole.} Near the hole $x$ write the time as $t=1/(N-x-u/N)$, so that $u=0$ is $t_x$. In the variable $u$ the piece $H_x$ tends, as $N\to\infty$, to the fixed interval $R(x)=[-x/z_L,\;x/z_R]$, the \emph{range} of $x$, where $z_L=2$ if $x-1\in H$ and $z_L=1$ otherwise, and $z_R=2$ if $x\in H$ and $z_R=1$ otherwise. So $R(0)=\{0\}$, and for $x\ge1$ the length of $R(x)$ is positive (at least $x$).
+
+\paragraph{Types.} \emph{Data} are integers $(c,c',n,\rho,\rho')$ with $0\le c<c'\le8$ and $n\ge1$. They define
+\[
+j(N)=\frac{n(N-c')+\rho-\rho'}{c'-c},\qquad Q(N)=j(N)(N-c)-\rho ,
+\]
+so $Q$ is a quadratic polynomial with rational coefficients whose leading coefficient is $1/s$, where $s=(c'-c)/n>0$ is the \emph{step}. (Meaning: a speed $w=Q(N)$ with $j(N)\in\ZZ$ has $\rho=j(N-c)-w$ and $\rho'=(j+n)(N-c')-w$; here $j$ and $j+n$ are the indices of its bad intervals near $t_c$ and $t_{c'}$.) Given the set $C$ of holes, with $c,c'\in C$, the \emph{class} of the data is the set of holes $x\in C$ with $(x-c)/s\in\ZZ$. At a hole $x$ of the class the \emph{residue} is $r_x=-Q(x)$ and the \emph{limit interval} is $L_x=[(r_x-1)s,(r_x+1)s]$, an interval in the variable $u$. The pair consisting of the polynomial $Q$ and its class is a \emph{type}. Its \emph{mask} is the set of residues of $N$ modulo $2520$ at which $j(N)$ is an integer; step, residues, limit intervals and mask depend only on the type. The meaning for large $N$ with $j(N)\in\ZZ$ (Lemma~\ref{lem:local}) is: at a hole $x$ outside the class, the speed $Q(N)$ is good on all of $H_x$; at a hole $x$ of the class, the set of $u$ near $R(x)$ at which it is bad is an interval whose ends tend to those of $L_x$.
+
+\paragraph{The finite covering problem.} For a configuration $(P,H)$, a type is \emph{admissible} if it comes from data with $c,c'$ holes, its residues on its class are integers, its mask is nonempty, and $L_c$ meets $R(c)$ and $L_{c'}$ meets $R(c')$. Let $\mathcal T$ be a finite set of admissible types. The \emph{size} of $(P,H,\mathcal T)$ is $|P|+|H|+|\mathcal T|$. It is a \emph{weak cover} if for every hole $x\ge1$ the intervals $L_x$ of those types of $\mathcal T$ whose class contains $x$ cover $R(x)$. (Closed intervals are used, and nothing is required at the hole $0$.) It satisfies the \emph{mask condition} if the masks of its types have a common residue; the set of common residues is its \emph{common mask}. It is \emph{range-minimal} if no proper subset of $\mathcal T$, with the same $(P,H)$, gives a weak cover. A type has a \emph{centre} at a hole $x$ if $x$ is in its class and $r_x=0$; then $N-x$ divides $Q(N)$ for large $N$ with $j(N)\in\ZZ$, so $Q(N)$ is bad at $t_x$. The \emph{centre-free set} $\Phi(\mathcal T)$ (written \texttt{T} in the program files) is the set of holes at which no type of $\mathcal T$ has a centre. A \emph{family} is such a triple $F=(P,H,\mathcal T)$ with nonempty common mask, read as a sequence of sets of speeds: for $N$ in the common mask, $F(N)$ consists of the pivots $N-a$ ($a\in P$), the half-pivots $2N-2a-1$ ($a\in H$) and the speeds $Q(N)$ for the types in $\mathcal T$. We say that $N$ is \emph{in the class} of the family if its residue modulo $2520$ lies in the common mask. A family with $k$ speeds is a $k$-speed family (its size is $k$).
+
+\paragraph{Empty type set.} If $\mathcal T=\emptyset$, there can be no hole $x\ge1$ in a weak cover, since $R(x)$ has positive length; so $P\supseteq\{1,\dots,8\}$. With size at most $8$ this leaves $P=\{1,\dots,8\}$, $H=\emptyset$, with the single hole $0$. In a cover of this shape in the normal form of Step~1 below, the hole $0$ needs a big speed divisible by $N$, a ninth speed. So the enumeration below concerns nonempty $\mathcal T$.
+
+\paragraph{Idea.} Suppose covers exist for infinitely many $N$. A cover can be changed into one by pivots, half-pivots and big speeds in which the bad intervals of every big speed meet at least two of the pieces $H_c$. For such a speed $w$, the two holes $c<c'$, the difference $n$ of the two indices, and the two integers $\rho,\rho'$ above determine $w=Q(N)$ exactly. Pass to an infinite sequence of values of $N$ along which $N^2/w$ has a limit for each big speed. If the limit is positive, $n,\rho,\rho'$ stay bounded, so after passing to a further subsequence $w$ is one fixed polynomial $Q(N)$ (call $w$ \emph{non-degenerate}). If the limit is zero ($w$ \emph{degenerate}), the total length, in the variable $u$, of the part of a hole piece on which $w$ is bad tends to $0$. So in the limit the polynomial speeds alone cover every range $R(x)$ by their closed limit intervals. This is a finite covering problem, and a complete search (computer-assisted) lists its solutions: apart from larger families that contain a smaller solution or lack a centre at some hole, there are $3$ seven-speed families, forming the list $\SB$, and $455$ eight-speed families, forming the list $\SA$. Every listed family is then shown to have good times.
+
+\paragraph{How the listed families are excluded.} Each family of $\SA$ has an explicit good time $t$ for each large $N$ of its class: a \emph{certificate} gives $t$ as a rational function of $N$, and for each speed an integer-valued polynomial, so that membership $t\in I$ and goodness reduce to polynomial inequalities that a program checks. For the three families of $\SB$ one adds an arbitrary further speed $v$ and argues by hand with a set $U$. Two of the families have the same class of $N$, and for them $U$ is their union, a set of eight speeds; for the third, $U$ is the family itself. The set $U$ is good at $t_0=1/N$, at $t_8=1/(N-8)$, at a third explicit time $t_*$, and on a short explicit interval, of length of order $N^{-4}$. Suppose $v$ is bad wherever $U$ is good. At the rigid times $t_0,t_8$ this forces $N$ and $N-8$ to divide $v$; these are coprime here, so $v=iN(N-8)$ with an integer $i\ge1$. Being bad on the whole short interval forces that interval to be shorter than one bad interval of $v$, of length $2/(Nv)$; this bounds $i$. For every $i$ within the bound, $v$ is good at $t_*$, a contradiction.
+
+\paragraph{Outline.} Suppose $J(8,m)$ fails for infinitely many $m$.
+\begin{enumerate}[label=\textbf{Step \arabic*.},leftmargin=4.2em]
+\item \emph{Normal form} (Proposition~\ref{prop:nf}). For $N\ge297$ each failure gives a cover $W'_N$ of at most eight pivots, half-pivots and big speeds in which the bad intervals of each big speed meet at least two pieces $H_c$, and for every hole $c$ some big speed is divisible by $N-c$.
+\item \emph{Limit} (Proposition~\ref{prop:limit}). On an infinite subsequence $P$ and $H$ are constant, each big speed is non-degenerate (one fixed polynomial $Q(N)$) or degenerate, and $\mathcal T$ is the set of types of the non-degenerate ones. Let $d$ be the number of degenerate speeds. Then $|P|+|H|+|\mathcal T|+d\le8$; $(P,H,\mathcal T)$ is a weak cover with the mask condition; and if $d=0$, then $\Phi(\mathcal T)=\emptyset$, that is, there is a centre at every hole. For every $N$ of the subsequence, $N$ is in the class of $(P,H,\mathcal T)$, and $W'_N$ consists of the speeds of this family at $N$ and the $d$ degenerate speeds.
+\item \emph{Enumeration} (Theorem~\ref{thm:enum}, computer-assisted). Among weak covers with $\mathcal T\ne\emptyset$ none has size at most $6$. The range-minimal ones of size $7$ with the mask condition are the three families of $\SB$. The range-minimal ones of size $8$ with the mask condition and $\Phi(\mathcal T)=\emptyset$ are the $455$ families of $\SA$.
+\item \emph{Exclusion.} Every family of $\SA$ has a good time for all large $N$ in its class (Theorem~\ref{thm:cert}, certificates). For every family of $\SB$, every $N\ge27$ in its class and every eighth speed, there is a good time (Lemma~\ref{lem:seven}, by hand).
+\item \emph{Assembly} (Section~\ref{sec:proof}). Four cases for the limit $(P,H,\mathcal T)$, each contradicting that $W'_N$ covers $I$. (a) $\mathcal T=\emptyset$: then $P\supseteq\{1,\dots,8\}$; if $0\in P$ there are nine pivots, and otherwise the hole $0$ needs a big speed, a ninth speed. (b) $\mathcal T\ne\emptyset$ and size at most $6$: impossible by Step~3. (c) Size $7$: no proper subset of $\mathcal T$ is a weak cover (it would have size at most $6$ or, if empty, need $|P|\ge8$), so by Step~3 it is a family of $\SB$, and $W'_N$ is that family with at most one further speed; Lemma~\ref{lem:seven}. (d) Size $8$: then $d=0$, so $\Phi(\mathcal T)=\emptyset$; either it is range-minimal, hence in $\SA$, and certificates apply, or a range-minimal proper subset keeps the mask condition and has size $7$, so it is a family of $\SB$ with one more polynomial speed, and Lemma~\ref{lem:seven} applies.
+\end{enumerate}
+Dependencies: Lemmas~\ref{lem:point}--\ref{lem:sharp} are used throughout; Proposition~\ref{prop:nf} uses Lemmas~\ref{lem:point}, \ref{lem:sharp}, \ref{lem:dom}, \ref{lem:holes}; Proposition~\ref{prop:limit} uses Proposition~\ref{prop:nf} (its part~(iii), on divisibility, gives the centres), parts (a), (b) of Lemma~\ref{lem:holes}, and Lemmas~\ref{lem:twohole}, \ref{lem:local}, \ref{lem:sharp}; Theorem~\ref{thm:enum} rests on the completeness of the search (Proposition~\ref{prop:complete}, which uses only Definition~\ref{def:finite}) and on the program runs; Theorem~\ref{thm:cert} uses the list $\SA$, the certificate file, and the criterion of Lemma~\ref{lem:newton}; Lemma~\ref{lem:seven} uses Lemmas~\ref{lem:point} and~\ref{lem:interval}; the assembly uses Propositions~\ref{prop:nf} and~\ref{prop:limit}, Theorems~\ref{thm:enum} and~\ref{thm:cert}, and Lemma~\ref{lem:seven}.
+
+\section{Prior work and scope of the search}\label{sec:prior}
+This repeats, with the same limits, what the full paper~\cite{EE} says (its Section~2). Its search of 28 November 2026 covered arXiv listings, Zenodo, GitHub and the web with weak indexing. A further limited search on 30 November 2026 consisted of two web searches and a reading of certain pages named there. \emph{In a limited search (30 November 2026) we found no earlier statement of the window form for $k\ge3$, nor of its failure for all large $m$.} A negative search is weak evidence. Two items on \texttt{preprints.org}, 202611.1765 and 202611.1941, could not be read. The sources below are cited as in~\cite{EE}; this companion made no separate reading of them.
+
+By monotonicity (Lemma~\ref{lem:mono}), Theorem~\ref{thm:main} gives $J(k,m)$ for all large $m$ and every $k\le8$. Hence if $W$ is a set of $k\le8$ speeds outside $[m]=\{1,\dots,m\}$ and $m$ is large, the maximal loneliness of $[m]\cup W$, that is $\max_t\min_{v}\nd{vt}$ over $v\in[m]\cup W$, is at least $1/(m+k+1)$. We do not present this consequence for the Lonely Runner Conjecture as new: for $k\le4$ see Section~2 of~\cite{EE}; for any fixed $k$ and large $m$ it is claimed, by the reading made in~\cite{EE}, in the unrefereed draft~\cite{A}; for $k\le2$, whenever $m+k\le17$, and whenever $\max W\le1.9(m+k)$, it is also within the unrefereed claims of Silver~\cite{Si}, posted at the end of November 2026, which concern the conjecture, not the window statement, and none of whose proofs, programs or Lean files were checked. The content of Theorem~\ref{thm:main} is the window statement.
+
+The proof passes to limits of covers along sequences of $m$. Limit arguments for this problem are not new: for example, by their abstracts, Giri and Kravitz~\cite{GK} show that the accumulation points of the $n$-th Lonely Runner spectrum are exactly the $(n-1)$-st spectrum, and Kravitz~\cite{Kr} proves his sharpened conjecture for $n=4$ and $n=6$ when one speed is much faster than the others; only the abstract pages of these two papers were read for this comparison. We claim nothing new for compactness, for classifying limit configurations, or for computer-checked certificates as methods.
+
+\section{Three elementary facts}\label{sec:elem}
+
+\begin{lemma}[Point]\label{lem:point}
+If $1\le q\le N$ and the speed $w$ is bad at $1/q$, then $q\mid w$. Conversely, if $q\mid w$ then $w$ is bad at $1/q$.
+\end{lemma}
+\begin{proof}
+If $|w/q-z|<1/N$ with $z\in\ZZ$ then $|w-zq|<q/N\le1$, so $w=zq$. The converse holds because $w/q\in\ZZ$.
+\end{proof}
+
+\begin{lemma}[Interval]\label{lem:interval}
+If $w$ is bad at every point of a closed interval of length $l>0$, then $l<2/(Nw)$.
+\end{lemma}
+\begin{proof}
+$B(w)$ is a disjoint union of open intervals of length $2/(Nw)$ separated by gaps of positive length. A connected subset of $B(w)$ lies in one of them, and a closed interval inside an open interval of length $2/(Nw)$ has length less than $2/(Nw)$.
+\end{proof}
+
+\begin{lemma}[Sharp one-speed bound; {\cite[Lemma~9.1]{EE}}]\label{lem:sharp}
+Let $N\ge2$, $w\ge1$ and let $J$ be a closed interval of length $\lambda\ge0$. Then the measure of $B(w)\cap J$ is at most $\frac{2\lambda}N+\frac{2(N-2)}{N^2w}$.
+\end{lemma}
+\begin{proof}
+Multiply by $w$: the set becomes the $1$-periodic set $\{y:\nd y<1/N\}$, of measure $\beta=2/N$ per period, inside an interval of length $u=w\lambda=n+f$ with $n\in\ZZ_{\ge0}$, $0\le f<1$. Its measure is at most $n\beta+\min(f,\beta)$, and $n\beta+\min(f,\beta)\le u\beta+\beta(1-\beta)$ in both cases $f\le\beta$ and $f>\beta$. Dividing by $w$ gives the bound.
+\end{proof}
+
+\section{Normal form}\label{sec:nf}
+
+\begin{definition}\label{def:pivots}
+For $0\le a\le8$ the \emph{pivot} is $p_a=N-a$; for $1\le a\le7$ the \emph{half-pivot} is $h_a=2N-2a-1$. A speed $v$ is \emph{big} if $v>m(N-2)/8$. For $0\le c\le8$ put $t_c=1/(N-c)$. The coordinate $x(t)=N-1/t$ maps $I$ increasingly onto $[0,\frac{8N}{N-1}]$, with $x(t_c)=c$.
+\end{definition}
+
+Each $t_c$ lies in $I$, since $N(N-9)\le(N-1)(N-8)$. A speed that is not big has at most one component meeting $I$: the gap between consecutive components has length $\frac{N-2}{Nv}\ge\frac{8}{mN}=|I|$. For $N\ge34$ pivots and half-pivots are not big, and the only components of them that meet $I$ are $E(p_a,1)$ and $E(h_a,2)$; their images under $x$ are
+\begin{equation}\label{eq:xends}
+x(E(p_a,1))=\Bigl(a-1+\tfrac{a-1}{N-1},\ a+1-\tfrac{a+1}{N+1}\Bigr),\qquad x(E(h_a,2))=\Bigl(a+\tfrac{a}{2N-1},\ a+1-\tfrac{a+1}{2N+1}\Bigr).
+\end{equation}
+(For instance $x(\frac{N-1}{N(N-a)})=N-\frac{N(N-a)}{N-1}=(a-1)\frac{N}{N-1}$.)
+
+\begin{lemma}[Domination]\label{lem:dom}
+Let $N\ge34$ and let $v$ be a speed that is not big, with $B(v)\cap I\ne\emptyset$. Then $v$ is a pivot, or a half-pivot $h_a$ with $1\le a\le7$, or there is a pivot $p$ with $B(v)\cap I\subseteq B(p)$.
+\end{lemma}
+\begin{proof}
+Let $E(v,j)$ be the unique component meeting $I$. Then $j\ge1$, and $\frac{jN-1}{Nv}<\frac{N-1}{mN}$ gives $v>\frac{m(jN-1)}{N-1}$.
+
+$j=1$: meeting $I$ forces $\frac{N+1}{Nv}>\frac1N$ and $\frac{N-1}{Nv}<\frac{N-1}{mN}$, so $m<v\le N$ and $v$ is a pivot.
+
+$j\ge3$: $E(v,j)\subseteq E(p,1)$ if and only if $\frac{(N-1)v}{jN-1}\le p\le\frac{(N+1)v}{jN+1}$. This interval has length $L=\frac{2N(j-1)v}{j^2N^2-1}>\frac{2N(j-1)m}{(N-1)(jN+1)}\ge\frac{4Nm}{(N-1)(3N+1)}$, and $L\ge1$ when $4N(N-9)\ge3N^2-2N-1$, that is $N\ge34$. So an integer $p$ exists. If $p\ge N+1$ or $p\le m$ then $E(p,1)$ misses $I$, and so would $E(v,j)$; hence $p$ is a pivot.
+
+$j=2$, $v=2N-\beta$: if $\beta$ is even, $E(v,2)$ has centre $\frac{2}{v}=\frac1{N-\beta/2}$ and radius $\frac1{Nv}<\frac{1}{N(N-\beta/2)}$, so it lies in $E(N-\beta/2,1)$, and $N-\beta/2$ is a pivot as before. If $\beta$ is odd, meeting $I$ forces $2m+1\le v\le2N-1$, so $v=2N-2a-1$ with $0\le a\le8$. For $a=0$: $E(2N-1,2)=(\frac1N,\frac{2N+1}{N(2N-1)})\subseteq(\frac1N,\frac{N+1}{N(N-1)})=E(N-1,1)$. For $a=8$, $v=2m+1$: its left end $\frac{2N-1}{N(2m+1)}$ is at least the left end $\frac{N-1}{N(m+1)}$ of $E(m+1,1)$, and the right end of $I$ is less than $\frac{N+1}{N(m+1)}$ because $N<2m+1$; so $B(v)\cap I\subseteq B(m+1)$. The remaining cases are the half-pivots $h_1,\dots,h_7$.
+\end{proof}
+
+\begin{lemma}[Holes]\label{lem:holes}
+Let $N\ge297$ and let $W$ be a set of at most eight speeds covering $I$, each of which is a pivot, a half-pivot or big. Let $S$ be the set of its pivots and half-pivots, $P=\{a:p_a\in W\}$, $H=\{a:h_a\in W\}$, and $C=\{0,\dots,8\}\setminus P$ (the \emph{holes}). Then:
+\begin{enumerate}[(a)]
+\item for each $0\le c\le7$: $c\in P$ or $c+1\in P$ or $c\in H$;
+\item $x(I\setminus B(S))=\bigcup_{c\in C}H_c$, where $H_c=\bigl[c-\frac{c}{z_LN+1},\ c+\frac{c}{z_RN-1}\bigr]$, $z_L=2$ if $c-1\in H$ and $1$ otherwise, $z_R=2$ if $c\in H$ and $1$ otherwise (so $H_0=\{0\}$, and the right end of $H_8$ is the right end $\frac{8N}{N-1}$ of $x(I)$);
+\item $c\in H_c$ and $H_c\subseteq x(E(p_c,1))$ for $c\in C$;
+\item each component of a big speed meets $I$ in a set of $x$-length less than $1/16$; distinct holes are contained in $x(I)$ and are at distance more than $1/2$; so a component of a big speed meets at most one hole.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) By~\eqref{eq:xends}, the only elements of $S$ whose bad sets meet the open segment $x^{-1}((c,c+1))$ are $p_c$, $p_{c+1}$, $h_c$. If none is in $W$, the segment, of $x$-length $1$, is covered by the big elements. By Lemma~\ref{lem:sharp} with $\lambda=|I|=\frac8{mN}$ and $w>\frac{m(N-2)}8$, a big speed covers $t$-measure less than $\frac{32}{mN^2}$ of $I$, hence $x$-measure less than $\frac{32}{m}$ (as $dx/dt=t^{-2}\le N^2$). At most eight of them cover less than $\frac{256}{m}<1$ for $m\ge288$. (b) By~(a) and~\eqref{eq:xends}, the union of the intervals of $S$ covers $[0,\frac{8N}{N-1}]$ except, around each $c\notin P$, the closed interval between the largest right end coming from the left ($c-\frac{c}{N+1}$ from $p_{c-1}$, or $c-\frac{c}{2N+1}$ from $h_{c-1}$) and the smallest left end coming from the right ($c+\frac c{N-1}$ from $p_{c+1}$, or $c+\frac{c}{2N-1}$ from $h_c$); at $c=8$ the right end is the end of $x(I)$, which equals $8+\frac8{N-1}$. (c) is read off~\eqref{eq:xends}. (d) The part of a component in $I$ has $t$-length at most $\frac2{Nv}$, and $dx/dt=t^{-2}\le N^2$ on $I$, so its $x$-length is at most $\frac{2N}{v}<\frac{16N}{m(N-2)}<\frac1{16}$ (for $N\ge297$ the middle term is at most $\frac{16\cdot297}{288\cdot295}<0.056$); and $H_c\subseteq[c-\frac{8}{N-1},c+\frac8{N-1}]$.
+\end{proof}
+
+\begin{proposition}[Normal form]\label{prop:nf}
+Let $N\ge297$. If some set of at most eight speeds covers $I$, then some set $W'$ of at most eight distinct speeds covers $I$ and has the following properties, with $S,P,H,C$ as in Lemma~\ref{lem:holes} for $W'$:
+\begin{enumerate}[(i)]
+\item every element of $W'$ is a pivot, a half-pivot or big;
+\item for every big $w\in W'$ there are components $E(w,j)$, $E(w,j')$, $j<j'$, meeting holes $H_c$, $H_{c'}$ with $c<c'$ (the components of $w$ together meet at least two holes);
+\item for every $c\in C$ some big element of $W'$ is divisible by $N-c$;
+\item the conclusions of Lemma~\ref{lem:holes} hold for $W'$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Replacing $v\in W$ by $v'$ with $B(v)\cap I\subseteq B(v')\cap I$, or deleting $v$ when $B(v)\cap I=\emptyset$, preserves covering. Delete the speeds $\le m$ and those whose bad set misses $I$; apply Lemma~\ref{lem:dom} to the others that are not big; remove repetitions. Now (i) holds and Lemma~\ref{lem:holes} applies. If the components of a big $v$ meet no hole, delete $v$: the points of $I$ outside the holes lie in $B(S)$, and the points in holes were covered by other elements. If they meet exactly one hole $H_c$, replace $v$ by $p_c$, which covers $H_c$ by Lemma~\ref{lem:holes}(c); $p_c$ was not in $W$ because $c\in C$. Each such step lowers the number of big elements, and Lemma~\ref{lem:holes} applies again to the new set; so the process stops, and then (ii) holds, with $j<j'$ by Lemma~\ref{lem:holes}(d) and because component indices increase with $t$. For (iii): $t_c\in H_c$ is not in $B(S)$, so some big $w$ is bad at $t_c$, and $(N-c)\mid w$ by Lemma~\ref{lem:point}.
+\end{proof}
+
+\begin{lemma}[Two holes]\label{lem:twohole}
+In Proposition~\ref{prop:nf}(ii) put $D=c'-c$, $n=j'-j\ge1$, $\rho=j(N-c)-w$, $\rho'=j'(N-c')-w$. Then
+\[
+j=\frac{n(N-c')+\rho-\rho'}{D},\qquad w=j(N-c)-\rho,\qquad |\rho|<1+\frac{jc}{N-1},\qquad|\rho'|<1+\frac{j'c'}{N-1}.
+\]
+\end{lemma}
+\begin{proof}
+The first identity is $j(N-c)-\rho=(j+n)(N-c')-\rho'$ solved for $j$. For the bound: at a point $t$ of $E(w,j)$ with $x(t)\in H_c$ we have $|w-j(N-x(t))|<(N-x(t))/N\le1$ and $|x(t)-c|\le\frac{c}{N-1}$, so $|\rho|=|j(N-c)-w|<1+\frac{jc}{N-1}$. The same for $\rho'$.
+\end{proof}
+
+\section{Limits of normal-form covers}\label{sec:limit}
+
+\begin{definition}[Types]\label{def:type}
+\emph{Data} are $\delta=(c,c',n,\rho,\rho')$ with integers $0\le c<c'\le8$, $n\ge1$, $\rho,\rho'$. Put $D=c'-c$, $s=D/n$ (the \emph{step}),
+\[
+j_\delta(N)=\frac{n(N-c')+\rho-\rho'}{D},\qquad Q_\delta(N)=j_\delta(N)(N-c)-\rho,
+\]
+a quadratic polynomial in $N$ with leading coefficient $1/s$. For $x\in\{0,\dots,8\}$ put $e_x=(x-c)/s=n(x-c)/D$,
+\[
+\lambda_x(N)=\frac{Q_\delta(N)-Q_\delta(x)}{N-x}=j_\delta(N)+e_x,\qquad r_x=-Q_\delta(x)\quad\text{(the \emph{residue} at $x$)},
+\]
+so that $Q_\delta(N)=\lambda_x(N)(N-x)-r_x$ identically. For a set $C$ of holes the \emph{class} of $\delta$ is $\Cl(\delta)=\{x\in C:e_x\in\ZZ\}=C\cap(c+s\ZZ)$, and for $x\in\Cl(\delta)$ the \emph{limit interval} is $L_x(\delta)=[(r_x-1)s,(r_x+1)s]$. The \emph{mask} of $\delta$ is the set of residues $\bar N\bmod 2520$ with $D\mid n(\bar N-c')+\rho-\rho'$, that is, those at which $j_\delta$ is an integer ($D\le8$ divides $2520$).
+\end{definition}
+
+\noindent The identity $\lambda_x=j_\delta+e_x$ follows from $j_\delta(N)-j_\delta(x)=n(N-x)/D$. Example: $(0,4,1,-9,0)$ gives $j=(N-13)/4$, $Q=(N-4)(N-9)/4$, $s=4$, class $\{0,4,8\}\cap C$, residues $r_0=-9$, $r_4=0$, $r_8=1$. Data with $c,c'\in C$ having the same polynomial and the same class have the same step, residues, limit intervals and mask. (The polynomial gives the step, by its leading coefficient, hence also the residues and limit intervals. For the mask: $\lambda_x(N)=(Q(N)-Q(x))/(N-x)$ depends only on $Q$. If $\delta,\tilde\delta$ are two such data and $x$ is the first hole $c$ of $\tilde\delta$, then $x$ is in the common class and $j_{\tilde\delta}=\lambda_x=j_\delta+e_x$, where $e_x$, computed with $\delta$, is an integer; so $j_\delta(N)$ and $j_{\tilde\delta}(N)$ are integers for the same $N$.) We call the pair $(Q_\delta,\Cl(\delta))$ the \emph{type} of $\delta$.
+
+\paragraph{Hole coordinates.} For a hole $x$ write $t(u)=1/(N-x-u/N)$, so $x(t(u))=x+u/N$. By Lemma~\ref{lem:holes}(b) the hole $H_x$ is $t(U_N(x))$ with $U_N(x)=[-\frac{xN}{z_LN+1},\frac{xN}{z_RN-1}]\subseteq[-9,9]$, and $U_N(x)$ converges (endpoint-wise) to the \emph{range}
+\[
+R(x)=[-x/z_L,\ x/z_R],\qquad R(0)=\{0\}.
+\]
+
+\begin{lemma}[One type near one hole]\label{lem:local}
+Fix data $\delta$ and $x\in\{0,\dots,8\}$, and let $N$ run through integers with $j_\delta(N)\in\ZZ$; put $w=Q_\delta(N)$ and $\lambda=\lambda_x(N)$. For $|u|\le9$,
+\begin{equation}\label{eq:local}
+N\bigl(w\,t(u)-\lambda\bigr)=f_N(u):=\frac{\lambda u-r_xN}{N-x-u/N}.
+\end{equation}
+As $N\to\infty$:
+\begin{enumerate}[(i)]
+\item if $e_x\notin\ZZ$, then for all large $N$ the speed $w$ is good at $t(u)$ for every $|u|\le9$;
+\item if $e_x\in\ZZ$, then $r_x\in\ZZ$, and for large $N$ the set of $u\in[-9,9]$ at which $w$ is bad is $(a_N,b_N)\cap[-9,9]$ with $a_N\to(r_x-1)s$ and $b_N\to(r_x+1)s$;
+\item for large $N$: $(N-x)\mid w$ if and only if $e_x\in\ZZ$ and $r_x=0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\eqref{eq:local} follows from $w=\lambda(N-x)-r_x$. Since $\lambda=N/s+O(1)$, the right side of~\eqref{eq:local} is bounded uniformly in $|u|\le9$, so $wt(u)=\lambda+O(1/N)$. (i) $\lambda=j_\delta(N)+e_x$ with $j_\delta(N)\in\ZZ$ and $e_x\in\frac1D\ZZ\setminus\ZZ$, so $\nd{wt(u)}\ge\frac18-O(\frac1N)\ge\frac1N$. (ii) Now $\lambda\in\ZZ$, so $r_x=\lambda(N-x)-w\in\ZZ$; $\lambda$ is the integer nearest to $wt(u)$, so $w$ is bad at $t(u)$ if and only if $|f_N(u)|<1$. The function $f_N$ is a M\"obius function of $u$ whose derivative has the sign of $\lambda(N-x)-r_x=w>0$, so it is increasing; and $f_N(u)\to u/s-r_x$ uniformly with derivative bounded below. Hence $\{|f_N|<1\}=(a_N,b_N)$ with the stated limits. (iii) If $e_x\in\ZZ$ then $w\equiv-r_x\pmod{N-x}$ and $|r_x|<N-x$ for large $N$. If $e_x\notin\ZZ$, $w$ is good at $t(0)=t_x$ by~(i), so $(N-x)\nmid w$ by Lemma~\ref{lem:point}.
+\end{proof}
+
+\begin{proposition}[Limit configuration]\label{prop:limit}
+Let $A$ be an infinite set of integers $N\ge297$ and, for $N\in A$, let $W'_N$ be as in Proposition~\ref{prop:nf}. There are an infinite $A'\subseteq A$, sets $P\subseteq\{0,\dots,8\}$, $H\subseteq\{1,\dots,7\}$ with holes $C$, a finite set $\mathcal T$ of data, an integer $d\ge0$ and a residue $\bar N\bmod2520$ such that:
+\begin{enumerate}[(L1)]
+\item for every $N\in A'$: $N\equiv\bar N\pmod{2520}$, $j_\delta(N)\in\ZZ$ for all $\delta\in\mathcal T$, and $W'_N=\{p_a\}_{a\in P}\cup\{h_a\}_{a\in H}\cup\{Q_\delta(N)\}_{\delta\in\mathcal T}\cup Z_N$ with $Z_N$ a set of $d$ big speeds; the $Q_\delta(N)$ are big speeds as well and are distinct, so $\mathcal T$ consists of $|\mathcal T|$ distinct types, and $|P|+|H|+|\mathcal T|+d\le8$;
+\item $(P,H)$ satisfies Lemma~\ref{lem:holes}(a);
+\item each $\delta=(c,c',\dots)\in\mathcal T$ has $c,c'\in C$, $r_x\in\ZZ$ for all $x\in\Cl(\delta)$, $L_c(\delta)\cap R(c)\ne\emptyset$ and $L_{c'}(\delta)\cap R(c')\ne\emptyset$, and $\bar N$ is in its mask;
+\item for every hole $x\in C$ with $x\ge1$: $R(x)\subseteq\bigcup\{L_x(\delta):\delta\in\mathcal T,\ x\in\Cl(\delta)\}$;
+\item if $d=0$, then for every $x\in C$ (including $x=0$) some $\delta\in\mathcal T$ has $x\in\Cl(\delta)$ and $r_x(\delta)=0$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+\emph{Finite choices.} Pass to an infinite subset on which $P$, $H$, the number $b$ of big elements and $N\bmod2520$ are constant, and write the big elements as $w_{N,1}<\dots<w_{N,b}$. Put $\sigma_{N,i}=N^2/w_{N,i}\in(0,\frac{8N^2}{m(N-2)}]\subseteq(0,9]$. Pass to a subsequence on which $\sigma_{N,i}\to\sigma_i\in[0,9]$ for each $i$. Call $i$ \emph{non-degenerate} if $\sigma_i>0$ and \emph{degenerate} otherwise; $d$ is the number of degenerate indices.
+
+\emph{Non-degenerate elements are fixed polynomials.} Fix a non-degenerate $i$ and, for each $N$, choose $c<c'$, $j<j'$ as in Proposition~\ref{prop:nf}(ii); pass to a subsequence with $(c,c')$ constant. By Lemma~\ref{lem:twohole}, $j(N-c)=w+\rho<w+1+\frac{8j}{N-1}$, so $j<\frac{w+1}{N-9}$; hence $j/N<\frac{N^2/\sigma_{N,i}+1}{N(N-9)}$ is bounded on the subsequence, and so is $j'/N$. Therefore $|\rho|<1+\frac{8j}{N-1}$ and $|\rho'|$ are bounded, and so is $n=\frac{jD-\rho+\rho'}{N-c'}$. Pass to a subsequence on which the integers $n,\rho,\rho'$ are constant. Then $\delta_i=(c,c',n,\rho,\rho')$ satisfies $w_{N,i}=Q_{\delta_i}(N)$ and $j_{\delta_i}(N)=j\in\ZZ$ for every $N$ of the subsequence, and $\sigma_i=D/n$ is its step. Do this for every non-degenerate $i$ and let $\mathcal T$ be the set of the $\delta_i$; distinct elements give distinct polynomials at each $N$. This gives (L1); (L2) is Lemma~\ref{lem:holes}(a).
+
+(L3): $\bar N$ is in the mask because $j_\delta(N)\in\ZZ$; $c,c'\in\Cl(\delta)$ since $e_c=0$, $e_{c'}=n$; $r_x\in\ZZ$ for every $x\in\Cl(\delta)$ by Lemma~\ref{lem:local}(ii); at each $N$ the bad interval $(a_N,b_N)$ of Lemma~\ref{lem:local}(ii) at $x=c$ meets $U_N(c)$, and passing to the limit (both are compact after closure, with converging endpoints) $L_c(\delta)$ meets $R(c)$. The same at $c'$.
+
+\emph{Degenerate elements carry vanishing measure.} Let $i$ be degenerate, $z=w_{N,i}$, and $x\ge1$ a hole. The $t$-length of $H_x$ is $\lambda\le17/\min(du/dt)$, where $du/dt=N/t^2\ge N(N-10)^2$ on $I$; so $\lambda\le\frac{17}{N(N-10)^2}$. By Lemma~\ref{lem:sharp}, $B(z)\cap H_x$ has $t$-measure at most $\frac{2\lambda}N+\frac{2}{Nz}$, hence $u$-measure at most $N^3(\frac{2\lambda}{N}+\frac{2}{Nz})\le\frac{34N}{(N-10)^2}+2\sigma_{N,i}\to0$.
+
+(L4): Suppose $u_0\in R(x)\setminus K$, where $K$ is the union on the right of (L4). $K$ is a finite union of closed intervals, so there is $\varepsilon$ with $0<\varepsilon<|R(x)|/2$ and $(u_0-2\varepsilon,u_0+2\varepsilon)\cap K=\emptyset$. Since $R(x)$ is an interval of length $|R(x)|\ge x\ge1$ containing $u_0$, the set $J_0=[u_0-\varepsilon,u_0+\varepsilon]\cap R(x)$ has length at least $\varepsilon$ (it is one-sided if $u_0$ is an endpoint of $R(x)$). For large $N$: $U_N(x)$ contains $J_0$ up to measure $\varepsilon/4$; by Lemma~\ref{lem:local}(ii) no bad interval of a $Q_\delta(N)$ with $x\in\Cl(\delta)$ meets $(u_0-\varepsilon,u_0+\varepsilon)$, as its endpoints are within $\varepsilon$ of those of $L_x(\delta)$; by Lemma~\ref{lem:local}(i) the $Q_\delta(N)$ with $x\notin\Cl(\delta)$ are good on $H_x$; and pivots and half-pivots are good on $H_x$ (Lemma~\ref{lem:holes}(b)). So the $d$ degenerate elements cover $u$-measure at least $\frac34\varepsilon$ of $J_0$, against the previous paragraph.
+
+(L5): for each hole $x$ choose, for each $N$, an element divisible by $N-x$ (Proposition~\ref{prop:nf}(iii)) and pass to a subsequence on which its index is constant. If $d=0$ it is some $Q_\delta(N)$, and Lemma~\ref{lem:local}(iii) gives $x\in\Cl(\delta)$ and $r_x(\delta)=0$.
+\end{proof}
+
+\section{The finite problem and its enumeration}\label{sec:enum}
+
+\begin{definition}[The finite problem]\label{def:finite}
+A \emph{configuration} is a pair $(P,H)$, $P\subseteq\{0,\dots,8\}$, $H\subseteq\{1,\dots,7\}$, satisfying Lemma~\ref{lem:holes}(a); its holes are $C=\{0,\dots,8\}\setminus P$, with ranges $R(x)$ as in Section~\ref{sec:limit}; $p=|P|$, $q=|H|$. A type (Definition~\ref{def:type}) is \emph{admissible} for $(P,H)$ if it has data $(c,c',n,\rho,\rho')$ with $c,c'\in C$, all residues on its class are integers, its mask is nonempty, and $L_c\cap R(c)\ne\emptyset\ne L_{c'}\cap R(c')$. (At $x=0$ the last condition reads $|r_0|\le1$.) A \emph{weak cover} is $(P,H,\mathcal T)$ with $\mathcal T$ a finite set of admissible types such that $R(x)\subseteq\bigcup\{L_x(\tau):\tau\in\mathcal T,\ x\in\Cl(\tau)\}$ for every $x\in C$, $x\ge1$. Its \emph{size} is $p+q+|\mathcal T|$. It satisfies the \emph{mask condition} if the masks of its types have a common residue. It is \emph{range-minimal} if no proper subset of $\mathcal T$ gives a weak cover. Its \emph{centre-free set} is $\Phi(\mathcal T)=\{x\in C:$ no $\tau\in\mathcal T$ has $x\in\Cl(\tau)$ and $r_x(\tau)=0\}$. The \emph{family} of $(P,H,\mathcal T)$ is $N\mapsto\{p_a\}_{a\in P}\cup\{h_a\}_{a\in H}\cup\{Q_\tau(N)\}_{\tau\in\mathcal T}$, for $N$ in the common mask.
+\end{definition}
+
+\noindent By Proposition~\ref{prop:limit}, the triple obtained there is a weak cover with the mask condition, and $\Phi(\mathcal T)=\emptyset$ if $d=0$. At a finite $N$ a component meets $H_0=\{t_0\}$ only if $r_0=0$; the condition $|r_0|\le1$ admits more types, so the lists below may contain families that no normal-form cover produces. This is harmless: they are excluded anyway. In the program files data are also stored with $c>c'$ and $n<0$; this gives the same polynomial and step.
+
+\begin{theorem}[Enumeration; computer-assisted]\label{thm:enum}
+\leavevmode
+\begin{enumerate}[(E1)]
+\item No weak cover with $\mathcal T\ne\emptyset$ has size at most $6$ (mask condition not used).
+\item The range-minimal weak covers of size $7$ with the mask condition are exactly the three of Table~\ref{tab:sigmaB} (the list $\SB$). Without the mask condition there are eight.
+\item The range-minimal weak covers of size $8$ with the mask condition and $\Phi(\mathcal T)=\emptyset$ are exactly the $455$ listed in the file \texttt{data/SigmaA.txt} of the program package (Appendix~\ref{app:record}) (the list $\SA$; format in Appendix~\ref{app:format}). With the mask condition there are $2308$ range-minimal weak covers with $\mathcal T\ne\emptyset$ of size at most $8$: the $3$ of $\SB$, $1850$ of size $8$ with $\Phi(\mathcal T)\ne\emptyset$, and the $455$. There is one range-minimal weak cover of size at most $8$ with empty type set, $P=\{1,\dots,8\}$, $H=\emptyset$, $\mathcal T=\emptyset$ (size $8$); its centre-free set is $\{0\}$, and it is not among the $2308$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{c l l Y}
+\toprule
+ & $P$ ($H=\emptyset$) & class of $N$ & polynomial speeds (data; class; residues $0$ at) \\
+\midrule
+(a) & $\{1,3,5,7\}$ & $N\equiv1\ (12)$ & $A=\frac{(N-2)(N-7)}6$ $(2,8,1,0,-1)$, class $\{2,8\}$, zero at $2$; $B=\frac{(N-4)(N-9)}4$ $(0,4,1,-9,0)$, class $\{0,4,8\}$, zero at $4$; $C_1=\frac{(N-1)(N-6)}6$ $(0,6,1,-1,0)$, class $\{0,6\}$, zero at $6$\\
+(b) & $\{1,3,5,6,7\}$ & $N\equiv1\ (12)$ & $A$, $B$ as in (a)\\
+(c) & $\{1,3,5,6,7\}$ & $N\equiv3\ (12)$ & $E=\frac{(N-2)(N-9)}6$ $(2,8,1,0,1)$, class $\{2,8\}$, zero at $2$; $D=\frac{(N-4)(N-7)}4$ $(0,4,1,-7,0)$, class $\{0,4,8\}$, zero at $4$\\
+\bottomrule
+\end{tabularx}
+\caption{The list $\SB$. The column ``class of $N$'' is the common mask of the family. In all three $\Phi=\{0,8\}$. Coverage of $R(8)=[-8,8]$ in (a), (b): $L_8(A)=[-12,0]$, $L_8(B)=[0,8]$; in (c): $L_8(E)=[0,12]$, $L_8(D)=[-8,0]$.}\label{tab:sigmaB}
+\end{table}
+
+\paragraph{The search.} For each configuration with $p+q\le K-1$ ($K\in\{6,7,8\}$ the size bound) the programs run a depth-first search over sets of admissible types, in exact rational arithmetic. At a node with current set $\mathcal T_0$ that is not yet a weak cover, and $r=K-p-q-|\mathcal T_0|\ge1$ free slots, let $x\ge1$ be a hole whose uncovered part $U=R(x)\setminus\bigcup L_x$ has the largest measure $\mu$ (the program HJ; variants below). The candidates are all admissible types $\tau$ with $x\in\Cl(\tau)$, step $s\ge\mu/(2r)$, and $|L_x(\tau)\cap U|\ge\mu/r$. They are generated from data $(x,y,n,r_x,r_y)$ with $y\in C\setminus\{x\}$ (rewritten with $c<c'$): $|n|\le2r|y-x|/\mu$, $r_x$ one of the finitely many integers with $|L_x\cap U|\ge\mu/r$, and $r_y$ one of the finitely many with $L_y\cap R(y)\ne\emptyset$. The candidates are tried in a fixed order; the branch of the $i$-th candidate adds it and forbids candidates $1,\dots,i-1$ in its subtree. A node whose set is a weak cover is recorded (if it passes the range-minimality test) and not extended. Types making the common mask empty are skipped when the mask condition is on; in the last free slot only types that complete a weak cover are kept.
+
+\begin{proposition}[Completeness of the search]\label{prop:complete}
+Every range-minimal weak cover with nonempty type set of size at most $K$ (satisfying the mask condition, if that is on) is recorded.
+\end{proposition}
+\begin{proof}
+Let $\mathcal T^*$ be such a cover with configuration $(P,H)$. Since $\mathcal T^*\ne\emptyset$, $p+q\le K-1$, so $(P,H)$ is searched. We show by induction on $|\mathcal T^*\setminus\mathcal T_0|$: if a node $\mathcal T_0\subseteq\mathcal T^*$ is reached and no element of $\mathcal T^*\setminus\mathcal T_0$ is forbidden there, then $\mathcal T^*$ is recorded. If $\mathcal T_0=\mathcal T^*$ it is recorded. Otherwise $\mathcal T_0$ is not a weak cover (range-minimality), so the hole $x$ and $\mu>0$ are defined; $\mathcal T^*\setminus\mathcal T_0$ has at most $r$ elements, and their limit intervals at $x$ (one per element whose class contains $x$) cover $U$. So one of them, $\tau$, has $|L_x(\tau)\cap U|\ge\mu/r$, hence $2s\ge\mu/r$. It is admissible, so it meets $R$ at two holes of its class, one of which, $y$, differs from $x$; writing it with data based at $x$ and $y$ (possible because $x,y\in\Cl(\tau)$; the class and the polynomial do not change) shows that $\tau$ is a candidate. Let $\tau_1$ be the first candidate lying in $\mathcal T^*$. The branch of $\tau_1$ forbids only candidates outside $\mathcal T^*$, and skips nothing that $\mathcal T^*$ needs: the common mask of a subset of $\mathcal T^*$ contains that of $\mathcal T^*$, and in the last slot $\tau_1$ completes $\mathcal T^*$. The induction hypothesis applies to $\mathcal T_0\cup\{\tau_1\}$. The search terminates: the depth is at most $K-p-q$ and each node has finitely many candidates.
+\end{proof}
+
+\noindent \emph{Exactness.} Limit intervals have rational endpoints. $R(x)$ minus a finite union of closed intervals is relatively open in $R(x)$, and $R(x)$ ($x\ge1$) is a non-degenerate interval, so the uncovered part is empty if and only if its measure is $0$; this is decided exactly. No node cap or step cap was reached in any run (all runs RESOLVED; Appendix~\ref{app:record}).
+
+\emph{Variants.} The program HI branches on the longest uncovered component instead of the largest uncovered hole measure; the argument above applies with $\mu$ the length of that component. It also discards a partial set in which some member covers no set of positive measure that is not covered by the other members. This loses nothing: in a range-minimal weak cover $\mathcal T^*$, removing a member $\tau$ leaves a point of some $R(x)$, $x\ge1$, uncovered; the union of the other intervals is closed, so the part of $R(x)$ it misses is relatively open and nonempty, lies in the interval of $\tau$, and has positive measure. Hence in every subset of $\mathcal T^*$ each member covers a set of positive measure not covered by the others. The program HO lists the types of a cover in a canonical order (step non-increasing) and keeps a branch only if $r\cdot\mathrm{cap}(s)\ge M$, where $M$ is the total uncovered measure and $\mathrm{cap}(s)=\sum_x\min(2s,U(x))$; it is complete because the remaining members have step at most that of the next one, each removes at most $\mathrm{cap}(s)$, and in a range-minimal cover each member has an uncovered private region of positive measure (the complement of a closed set, relatively open in some $R(x)$). The last slot is constructed directly from the hull of the remaining pieces.
+
+\noindent The third search code (HO, HT) works in another way: it adds members in order of non-increasing step, prunes by a bound on the total measure that the remaining slots can cover, and builds the last member directly; HT also searches the configurations with no free slot. Its completeness argument is not reproduced in this document.
+
+\section{The eight-speed families: certificates}\label{sec:cert}
+
+\begin{theorem}[Certificates; computer-assisted]\label{thm:cert}
+For every family $F$ of $\SA$ and every $N\ge2535$ in its common mask, the eight speeds $F(N)$ have a common good time in $I$.
+\end{theorem}
+
+\paragraph{What a certificate is.} For each family $F$ (a line of \texttt{SigmaA.txt}) and each residue $\bar N\bmod 2520$ at which all $j_\delta$ of $F$ are integers ($42{,}489$ pairs; integrality of the linear functions $j_\delta$ in $y$ is tested at $y=0,1$), the file \texttt{data/certA.txt} contains a line with $\bar N$, an integer $y_1\ge0$, polynomials $t_n,t_d\in\ZZ[y]$ of degree at most $3$, and for each of the eight speeds a polynomial $Z_i\in\ZZ[y]$ of degree at most $2$. Write $N=\bar N+2520y$, $t=t_n(y)/t_d(y)$, and $w_i(y)$ for the $i$-th speed of $F(N)$ (a polynomial in $y$ with rational coefficients, integer-valued in the class). The certificate asserts that for every integer $y\ge y_1$ the following polynomials in $y$ are non-negative:
+\begin{gather*}
+t_d-1,\qquad N t_n-t_d,\qquad (N-1)t_d-(N-9)N\,t_n,\qquad N-10,\\
+N(w_it_n-Z_it_d)-t_d,\qquad N\bigl(t_d-(w_it_n-Z_it_d)\bigr)-t_d\qquad(1\le i\le8).
+\end{gather*}
+These say $t_d>0$, $\frac1N\le t\le\frac{N-1}{(N-9)N}$, and $\frac1N\le w_it-Z_i\le1-\frac1N$ with $Z_i$ an integer; so all $w_i$ are good at $t\in I$. Every inequality has degree at most $1+2+3=6$ in $y$.
+
+\paragraph{Acceptance criteria and why they suffice.}
+\begin{lemma}\label{lem:newton}
+Let $g$ be a polynomial of degree at most $d$ with rational coefficients and $y_1\in\ZZ$. (a) If the forward differences $\Delta^kg(y_1)$, $0\le k\le d$, are all $\ge0$, then $g(y)\ge0$ for every integer $y\ge y_1$. (b) If all coefficients of $g(y_1+z)$ as a polynomial in $z$ are $\ge0$, then $g(y)\ge0$ for every real $y\ge y_1$.
+\end{lemma}
+\begin{proof}
+(a) Newton's formula $g(y_1+z)=\sum_{k=0}^d\binom zk\Delta^kg(y_1)$ holds for polynomials of degree $\le d$, and $\binom zk\ge0$ for integers $z\ge0$. (b) is immediate.
+\end{proof}
+\noindent The checker \texttt{certcheck\_first.rs} evaluates every inequality at $y_1,\dots,y_1+8$ with its own big-integer arithmetic and accepts if all forward differences of orders $0,\dots,8$ are $\ge0$ (criterion (a), $d=6<9$ points); it also enforces the degree bounds, $2520\mid$ the modulus, the integrality of the class, and that every integral pair has a certificate. The generator \texttt{certgen.rs} and the reviewer's checker \texttt{certcheck\_third.rs} use criterion (b) in checked \texttt{i128} arithmetic. Results: $42{,}489$ accepted, $0$ rejected, $0$ missing, by both checkers; $y_1=0$ for $42{,}249$ pairs and $y_1=1$ for $240$, so $\bar N+2520y_1\le2535$. That the family file is the list produced by the enumeration is a separate check (the reviewer compared the $455$ lines with the size-$8$, $\Phi=\emptyset$ output of~HJ: equal). The $13$ instances with $10\le N$ below the certified range were checked directly (all have a good time); they are not needed.
+
+\paragraph{Controls.} Each of five falsified certificate sets (tight speed changed by $1$; time moved across its tight bound; one floor $+1$; class shifted by $1$; time numerator perturbed) was rejected on all $42{,}489$ lines. For $k=9$, the same generator was run on the $1956$ nine-speed families in the file \texttt{data/k9\_9f.sols}, which covers only the configuration $P=\{1,3,5,6,7,8\}$ (with $H=\emptyset$). Of their $55{,}980$ family--residue pairs it certifies $55{,}468$; the other $512$ are real covers, lying in $30$ residue classes mod $315$. Sixteen further families (an eight-speed core with a fitted ninth speed) give $16$ more classes, and the union is exactly the $46$ known classes of $k=9$ failures. Independently of the certificates, $849{,}780$ instances of $\SA$ (every integral residue, $20$ values of $N\ge297$ each) and, in a second program, $254{,}934$ instances were tested by exact sweeps: no cover.
+
+\section{The seven-speed families}\label{sec:seven}
+
+\begin{lemma}\label{lem:seven}
+\begin{enumerate}[(1)]
+\item Let $N\equiv1\pmod{12}$, $N\ge25$, $A=\frac{(N-2)(N-7)}6$, $B=\frac{(N-4)(N-9)}4$, $C_1=\frac{(N-1)(N-6)}6$, and $U=\{N-1,N-3,N-5,N-6,N-7,A,B,C_1\}$. For every speed $v$, the set $U\cup\{v\}$ has a common good time in $I$.
+\item Let $N\equiv3\pmod{12}$, $N\ge27$, $E=\frac{(N-2)(N-9)}6$, $D=\frac{(N-4)(N-7)}4$, $U=\{N-1,N-3,N-5,N-6,N-7,E,D\}$. For every speed $v$, the set $U\cup\{v\}$ has a common good time in $I$.
+\end{enumerate}
+Consequently, for every $G\in\SB$, every $N\ge27$ in its class and every speed $v$, the set $G(N)\cup\{v\}$, and hence $G(N)$, has a common good time in $I$.
+\end{lemma}
+
+\noindent The speeds are integers by the congruences ($6\mid N-7$, $4\mid N-9$ in (1); $6\mid N-9$, $4\mid N-7$ in (2)), and $N$ is odd. We use the times
+\[
+t_0=\tfrac1N,\qquad t_8=\tfrac1{N-8},\qquad J=[g_1,g_2],
+\]
+\[
+\begin{cases}t_*=\frac{N-1}{N(N-9)},\quad g_1=\frac{N^2-N+6}{N(N-2)(N-7)},\quad g_2=\frac{N^2-5N-4}{N(N-4)(N-9)}&\text{in (1)},\\[3pt] t_*=\frac{N+1}{N(N-7)},\quad g_1=\frac{N^2-3N+4}{N(N-4)(N-7)},\quad g_2=\frac{N^2-3N-6}{N(N-2)(N-9)}&\text{in (2)},\end{cases}
+\]
+with $|J|=l=\frac{80N-\kappa}{N(N-2)(N-4)(N-7)(N-9)}$, $\kappa=272$ in (1) and $240$ in (2). All lie in $I$: $t_8\le\frac{N-1}{N(N-9)}$ as before; $g_1\ge\frac1N$ since $N^2-N+6\ge(N-2)(N-7)$, resp.\ $N^2-3N+4\ge(N-4)(N-7)$; $g_2\le\frac{N-1}{N(N-9)}$ since $N^2-5N-4\le(N-1)(N-4)$, resp.\ $N^2-3N-6\le(N-1)(N-2)$; and in (2) $(N+1)(N-9)\le(N-1)(N-7)$.
+
+\paragraph{Step 1: $U$ is good at $t_0,t_8,t_*$.} The values $wt$, written as an integer plus a fraction in $[\frac1N,1-\frac1N]$, are as follows (each is a polynomial division; ``int'' denotes an integer by the congruence).
+\begin{itemize}
+\item Pivots $N-b$, $b\in\{1,3,5,6,7\}$: at $t_0$, $1-\frac bN$; at $t_8$, $1+\frac{8-b}{N-8}$; at $t_*$, $1+\frac{(8-b)N+b}{N(N-9)}$ in (1) and $1+\frac{(8-b)N-b}{N(N-7)}$ in (2). The fractions at $t_*$ are at least $\frac1N$ (equality for $b=7$ in (2)) and at most $1-\frac1N$ because $N^2-17N+8\ge0$, resp.\ $N^2-15N+8\ge0$ ($b=1$, the worst case).
+\item (1) $A$: $t_0$: $\frac{N-9}6+\frac7{3N}$ with $\frac{N-9}6\equiv\frac23$; $t_8$: $\frac{N-1}6+\frac1{N-8}$; $t_*$: $\frac{N-1}6+\frac{7(N-1)}{3N(N-9)}$. $B$: $t_0$: $\frac{N-13}4+\frac9N$; $t_8$: $\frac{N-5}4-\frac1{N-8}$; $t_*$: $\frac{N-5}4+\frac1N$. $C_1$: $t_0$: $\frac{N-7}6+\frac1N$; $t_8$: $\frac{N+1}6+\frac{7}{3(N-8)}$ with $\frac{N+1}6\equiv\frac13$; $t_*$: $\frac{N+1}6+\frac{11N-3}{3N(N-9)}$, and $\frac13+\frac{11N-3}{3N(N-9)}\le1-\frac1N$ because $(N-1)(N-15)\ge0$.
+\item (2) $E$: $t_0$: $\frac{N-11}6+\frac3N$ with $\frac{N-11}6\equiv\frac23$; $t_8$: $\frac{N-3}6-\frac1{N-8}$; $t_*$: $\frac{N-3}6-\frac{7N-9}{3N(N-7)}$. $D$: $t_0$: $\frac{N-11}4+\frac7N$; $t_8$: $\frac{N-3}4+\frac1{N-8}$; $t_*$: $\frac{N-3}4-\frac1N$.
+\end{itemize}
+The identities used are $(N-2)(N-7)=(N-8)(N-1)+6$, $(N-4)(N-9)=(N-8)(N-5)-4$, $(N-1)(N-6)=(N-8)(N+1)+14$, $(N-2)(N-9)=(N-8)(N-3)-6$, $(N-4)(N-7)=(N-8)(N-3)+4$, $(N-b)(N-1)=N(N-9)+(8-b)N+b$, $(N-b)(N+1)=N(N-7)+(8-b)N-b$, $(N-1)^2(N-6)=N(N-9)(N+1)+22N-6$ and $(N-2)(N-9)(N+1)=N(N-7)(N-3)-14N+18$, together with $(N-2)(N-7)=N(N-9)+14$, $(N-4)(N-1)=N(N-5)+4$, $(N-4)(N+1)=N(N-3)-4$. The remaining inequalities ($\frac7{3N}\le\frac13-\frac1N$, $\frac3N\le\frac13-\frac1N$ and the like) hold for $N\ge25$.
+
+\paragraph{Step 2: $U$ is good on $J$.} Each $wt$ is linear in $t$, so it suffices that $wg_1$ and $wg_2$ have the same integer part and fractions in $[\frac1N,1-\frac1N]$.
+\begin{itemize}
+\item (1) $Ag_1=\frac{N-1}6+\frac1N$ and $Ag_2=Ag_1+Al$, $Al=\frac{40N-136}{3N(N-4)(N-9)}$. $Bg_2=\frac{N-5}4-\frac1N$ and $Bg_1=Bg_2-Bl$, $Bl=\frac{20N-68}{N(N-2)(N-7)}$. $C_1g_1=\frac{N+1}6+\delta_1$ with $\delta_1=\frac{7N^2-31N+18}{3N(N-2)(N-7)}>0$, and $C_1g_2=C_1g_1+C_1l$. Here $\delta_1\le\frac16$ because $N^3-23N^2+76N-36\ge0$ for $N\ge25$, and $C_1l\le\frac16$ because $(N-1)(N-6)(80N-272)\le80N^3\le N(\frac{16N}{25})^4\le N(N-2)(N-4)(N-7)(N-9)$ for $N\ge25$; so the fraction of $C_1t$ on $J$ lies in $[\frac13,\frac23]$.
+\item (2) $Dg_1=\frac{N-3}4+\frac1N$, $Dl=\frac{20(N-3)}{N(N-2)(N-9)}$; $Eg_2=\frac{N-3}6-\frac1N$, $El=\frac{40(N-3)}{3N(N-4)(N-7)}$.
+\item Pivots: $(N-b)g_1$ and $(N-b)g_2$ have integer part $1$ and fractions $\frac{(8-b)N(N-1)-6b}{N(N-2)(N-7)}$, $\frac{(8-b)N(N-5)+4b}{N(N-4)(N-9)}$ in (1), and $\frac{(8-b)N(N-3)-4b}{N(N-4)(N-7)}$, $\frac{(8-b)N(N-3)+6b}{N(N-2)(N-9)}$ in (2). For $b=7$ they are $\ge\frac1N$ when $N\ge7$. For $b=1$ they are $\le1-\frac1N$ if and only if $N^3-17N^2+30N-8\ge0$ and $N^3-21N^2+84N-40\ge0$ in (1), and $N^3-19N^2+60N-24\ge0$ and $N^3-19N^2+50N-24\ge0$ in (2); these hold for $N\ge25$, resp.\ $N\ge27$ (each cubic is positive and increasing there). The fractions are monotone in $b$.
+\end{itemize}
+The small terms $Al,Bl,Dl,El$ are less than $\frac12-\frac2N$ for $N\ge25$, so the fractions stay in $[\frac1N,1-\frac1N]$.
+
+\paragraph{Step 3: the extra speed.} Suppose $v$ is bad at every point of $I$ at which $U$ is good. By Lemma~\ref{lem:point} at $t_0$ and at $t_8$ ($N-8\le N$), $N\mid v$ and $(N-8)\mid v$; $\gcd(N,N-8)=\gcd(N,8)=1$ as $N$ is odd, so $v=iN(N-8)$ with $i\ge1$. By Step~2 and Lemma~\ref{lem:interval}, $l<\frac2{Nv}$, so
+\[
+i<\frac{2(N-2)(N-4)(N-7)(N-9)}{N(N-8)(80N-\kappa)}.
+\]
+This gives $8i<N-9$ in (1), since $N(N-8)(80N-272)-16(N-2)(N-4)(N-7)=64N^3-704N^2+1376N+896\ge0$ for $N\ge11$, and $8i<N-7$ in (2), since $N(N-8)(80N-240)-16(N-2)(N-4)(N-9)=64N^3-640N^2+928N+1152\ge0$ for $N\ge10$. Now $(N-8)(N-1)=N(N-9)+8$ and $(N-8)(N+1)=N(N-7)-8$ give
+\[
+vt_*=iN+\frac{8i}{N-9}\quad\text{in (1)},\qquad vt_*=iN-\frac{8i}{N-7}\quad\text{in (2)},
+\]
+at distance at least $\frac1{N-9}$, resp.\ $\frac1{N-7}$, hence more than $\frac1N$, from $\ZZ$. So $v$ is good at $t_*$, where $U$ is good by Step~1: a contradiction.
+
+For the consequence: $\SB(a)(N)$ and $\SB(b)(N)$ are subsets of the set $U$ of (1), and $\SB(c)(N)$ is the set $U$ of (2). \qed
+
+\begin{remark}
+For $\SB(a)$ a different hand proof (good times $t_0$, the right end of $I$, the two ends of the hole at $6$, and a short interval there) was written and reviewed earlier; it is not used here. Exact machine checks of Steps~1--3 are listed in Appendix~\ref{app:record}; at $N=13$ in (1) and $N=15$ in (2) the argument fails (one of the five points is not good), though exhaustive searches find no covering extra speed $v$ there.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+Suppose $J(8,m)$ fails for infinitely many $m$. Let $A$ be the infinite set of $N=m+9\ge2535$ at which it fails, and for $N\in A$ let $W'_N$ be given by Proposition~\ref{prop:nf} (a cover of $I$). Apply Proposition~\ref{prop:limit} and keep its notation; put $\ell=p+q+|\mathcal T|$ (the size) and $b'=|\mathcal T|$, so $\ell+d\le8$. By (L2)--(L4), $(P,H,\mathcal T)$ is a weak cover with the mask condition. There are four cases.
+\begin{enumerate}[(a)]
+\item $b'=0$. By (L4) no hole $x\ge1$ exists, since $R(x)$ has positive length; so $P\supseteq\{1,\dots,8\}$, $p\ge8$, and $q=d=0$. Then $W'_N$ has no big element, while the hole $0$ (if $0\notin P$) needs one by Proposition~\ref{prop:nf}(iii), and $P=\{0,\dots,8\}$ would give nine elements. Impossible.
+\item $b'\ge1$ and $\ell\le6$. Some subset of $\mathcal T$ is range-minimal; it is nonempty, since otherwise $p\ge8$ as in (a). This is a weak cover of size at most $6$ with nonempty type set, excluded by (E1).
+\item $b'\ge1$ and $\ell=7$, so $d\le1$. A proper subset of $\mathcal T$ giving a weak cover would be empty (impossible as $p\le6$) or have size $\le6$ (excluded by (E1)); so $(P,H,\mathcal T)$ is range-minimal, and by (E2) it is a family $G\in\SB$, with $N$ in its class by (L1). Thus $W'_N=G(N)$ or $W'_N=G(N)\cup\{v\}$ for every $N\in A'$.
+\item $b'\ge1$ and $\ell=8$, so $d=0$ and $\Phi(\mathcal T)=\emptyset$ by (L5). If $(P,H,\mathcal T)$ is range-minimal, by (E3) (here $\mathcal T\ne\emptyset$) it is a family $F\in\SA$ and $W'_N=F(N)$ with $N$ in its mask. Otherwise a range-minimal proper subset $\mathcal T''$ gives a weak cover; it is nonempty as in (b), has size $\ge7$ by (E1), hence size $7$; its masks contain $\bar N$; by (E2) it is some $G\in\SB$, and $W'_N=G(N)\cup\{Q_\tau(N)\}$ for the one $\tau\in\mathcal T\setminus\mathcal T''$.
+\end{enumerate}
+In cases (c) and (d), take any $N\in A'$: $N\ge2535$, so Theorem~\ref{thm:cert} or Lemma~\ref{lem:seven} gives a common good time of $W'_N$ in $I$, contradicting that $W'_N$ covers $I$. Hence $J(8,m)$ fails for only finitely many $m$. \qed
+
+\section{Proof of Corollary~\ref{cor:main}}\label{sec:cor}
+
+\begin{lemma}[Monotonicity; {\cite[Lemma~3.3]{EE}}]\label{lem:mono}
+Let $k\ge1$ and $m\ge k+2$. If $J(k+1,m-1)$ holds, then $J(k,m)$ holds.
+\end{lemma}
+\begin{proof}
+Both statements have the same $N=m+k+1$. Given $w_1,\dots,w_k$, apply $J(k+1,m-1)$ to $w_1,\dots,w_k,m$: some $t\in[\frac1N,\frac{N-1}{(m-1)N}]$ makes $m$ and every $w_i$ good. If $t\le\frac{N-1}{mN}$ we are done. Otherwise $mtN>N-1$; since $m$ is good at $t$, $mtN\ge N+1$, while $mtN\le\frac{m(N-1)}{m-1}=N-1+\frac{m+k}{m-1}$. So $\frac{m+k}{m-1}\ge2$, i.e.\ $m\le k+2$; hence $m=k+2$, $N=2k+3=2m-1$, $mtN=N+1=2m$ and $t=2/N$. Each $w_i$ is good at $2/N$, so $N\nmid w_i$, so $w_i$ is good at $1/N\in I_k(m)$ by Lemma~\ref{lem:point} (whose proof does not use $k=8$).
+\end{proof}
+
+\begin{theorem}[{\cite[Theorem~2]{EE}}]\label{thm:fail}
+Let $k\ge9$ and $\ell\ge0$ with $N=315\ell+64\ge2k+2$, and $m=N-k-1$. Then some $k$ distinct speeds larger than $m$ cover $I_k(m)$. In particular, for every $k\ge9$, $J(k,m)$ fails for infinitely many $m$.
+\end{theorem}
+
+\noindent We also use from~\cite{EE} (its Theorem~1) that $J(35,m)$ fails for every $m\ge695$.
+
+\begin{proof}[Proof of Corollary~\ref{cor:main}]
+If $k+1\in E$, with $J(k+1,m)$ for all $m\ge m_1$, then Lemma~\ref{lem:mono} gives $J(k,m)$ for all $m\ge\max(m_1+1,k+2)$; so $E$ is closed downwards. By Theorem~\ref{thm:main}, $8\in E$; by Theorem~\ref{thm:fail}, no $k\ge9$ lies in $E$. Hence $E=\{1,\dots,8\}$ and $K_+=\max E=8$. Read contrapositively, Lemma~\ref{lem:mono} says that if $J(k,m)$ fails and $m\ge k+2$ then $J(k+1,m-1)$ fails; so $F$ is closed upwards. If some $k\le8$ were in $F$, then $8\in F$, contradicting $8\in E$ ($E\cap F=\emptyset$). So $\min F\ge9$, and $35\in F$ gives $\min F\le35$.
+\end{proof}
+
+\noindent \emph{Status of the inputs.} Theorem~\ref{thm:fail} and the $k=35$ theorem are proved in Lean in the package of~\cite{EE} (all $6109$ modules of its Lean tree were compiled on 30 November and 1 December 2026 from a fresh copy of the project sources on the same machine, with already built Mathlib packages; Mathlib was not rebuilt; \texttt{leanchecker} was run on $30$ modules only), and the written proof of Theorem~\ref{thm:fail} there has had no separate review. Lemma~\ref{lem:mono} is proved above (and is also in that Lean tree).
+
+\appendix
+
+\section{The list \texorpdfstring{$\SA$}{Sigma\_A}: format and an example}\label{app:format}
+
+Each line of \texttt{SigmaA.txt} reads \texttt{8|P=\dots|H=\dots|B=}$\delta_1;\delta_2;\dots$\texttt{|T=|size=8|nres=}$\nu$\dots, where each $\delta=(c,c',n,\rho,\rho')$ is data as in Definition~\ref{def:type} (possibly with $c>c'$ and $n<0$) and $\nu$ is the number of residues mod $2520$ in the common mask. Line~$1$:
+\[
+P=\{1,3,5,6\},\ H=\{7\},\quad \delta_1=(4,8,1,0,2),\ \delta_2=(8,2,-1,0,0),\ \delta_3=(7,0,-1,0,0),\quad\nu=30 .
+\]
+The speeds are $N-1,N-3,N-5,N-6$, $2N-15$, $\frac{(N-4)(N-10)}4$ (class $\{0,4,8\}$), $\frac{(N-2)(N-8)}6$ (class $\{2,8\}$), $\frac{N(N-7)}7$ (class $\{0,7\}$); holes $C=\{0,2,4,7,8\}$, $R(7)=[-7,\frac72]$, $R(8)=[-4,8]$; residues $0$ at $4$; at $2$ and $8$; at $0$ and $7$: so $\Phi=\emptyset$. The mask is $N\equiv2\ (4)$, $N\equiv2\ (6)$, $N\equiv0\ (7)$: $30$ residues mod $2520$.
+
+\section{Verification record}\label{app:record}
+
+All programs are Rust with exact integer or rational arithmetic and overflow checks; all were written and run by AI systems (Claude models), the main runs under an enforced memory cap. The sources, data and one specification are packaged with the full paper~\cite{EE} in the folder \texttt{code/j8/}; all file names in this document are relative to that folder. Its \texttt{README.md} gives build and run commands and says what was rerun from the package; \texttt{SHA256SUMS} lists checksums. The letter pairs used below are only labels for the AI runs (or their work) as defined in Table~\ref{tab:labels}.
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{l Y Y}
+\toprule
+label & who & packaged files \\
+\midrule
+HI & producer of the enumeration & \texttt{src/enum\_hi.rs}, \texttt{src/inst.rs} \\
+HJ & reviewer; second enumeration, same written specification & \texttt{src/enum\_hj.rs}, \texttt{data/enum\_hj\_k88c.txt} \\
+HO & third author; another specification & \texttt{src/enum\_ho.rs}, \texttt{spec/spec\_enum\_ho.md} \\
+HT & later run; extension of HO to all configurations, reusing its search code & \texttt{src/enum\_ht.rs} \\
+HK & certificate author; wrote generator and first checker & \texttt{src/certgen.rs}, \texttt{src/certcheck\_first.rs}, \texttt{src/lemma\_seven\_hk.rs} \\
+HM & hostile final reviewer & \texttt{src/enum\_hm\_bounded.rs}, \texttt{src/finite\_hunts\_hm.rs}, \texttt{src/certcheck\_third.rs}, \texttt{src/lemma\_seven\_hm.rs} \\
+HH & reviewer of the normal form & none \\
+HL & author of the limit configuration and assembly & none \\
+HN & second fresh reviewer of the assembled proof & none \\
+HP & author of the compressed rewrite & \texttt{src/lemma\_seven\_chkB.rs} \\
+HQ & reviewer of the rewrite & \texttt{src/lemma\_seven\_exact.rs} \\
+\bottomrule
+\end{tabularx}
+\caption{Labels.}\label{tab:labels}
+\end{table}
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm} Y Y}
+\toprule
+program & what it does & result \\
+\midrule
+\texttt{enum\_hi.rs} [HI] & enumeration, all configurations; branching on the longest uncovered component & (E1) $0$; (E2) $8$ / $3$; (E3) $2308=3+1850+455$; files \texttt{SigmaA.txt}, \texttt{SigmaB.txt}\\
+\texttt{enum\_hj.rs} [HJ] & enumeration, all configurations; branching on the largest uncovered hole measure & identical to HI element-wise: size $\le6$: $0$ ($45$ configurations); size $7$: $8$ without, $3$ with the mask condition; size $\le8$ with it: $2308$\\
+\texttt{enum\_ho.rs} [HO; different specification, written without reading the earlier programs] & canonical-order search with capacity pruning; configuration $P=\{1,3,5,7\}$, $H=\emptyset$ in full; all configurations for sizes $\le7$ & $P=\{1,3,5,7\}$: $2{,}762{,}283$ nodes, $519$ covers with mask condition ($1$ of size $7$ $=\SB(a)$, $518$ of size $8$), $32$ with $\Phi=\emptyset$, equal to the $32$ lines of $\SA$ in that configuration; all configurations: size $\le6$: $0$; size $7$: $8$ / $3$, equal to HJ's two size-$7$ lists\\
+\texttt{enum\_ht.rs} [HT; reuses HO's search code: larger arrays, new driver and comparison] & as HO, all configurations up to size $8$; controls for $k=6,9$ & $5912$ configurations for size $\le8$, no cap reached; with the mask condition $2308=3+1850+455$ covers with $\mathcal T\ne\emptyset$, and the cover with no type; size $7$: $8$ / $3$; size $\le6$ with $\mathcal T\ne\emptyset$: $0$. Equal to the lists of HI and HJ element-wise in $(P,H$, polynomials, class, size, $\Phi)$; residue sets compared only as nonempty \\
+\texttt{enum\_hm\_}\allowbreak\texttt{bounded.rs} [HM] & bounded pool ($|n|\le12$; one run $|n|\le24$), leftmost-uncovered-point branching; not complete by itself & size $\le6$: $0$; size $7$: $8$ / $3$ ($|n|\le24$: $3$); size $8$ (two chunks, restricted to $p+q\ge5$, which omits exactly the configuration $P=\{1,3,5,7\}$, $H=\emptyset$: $2112$ of $2113$ configurations), $\Phi=\emptyset$: $423$, equal to $\SA$ minus the $32$ of that configuration\\
+\texttt{certgen.rs} [HK] & generates the certificates; criterion (b) & $42{,}489$ pairs certified\\
+\texttt{certcheck\_}\allowbreak\texttt{first.rs} [HK, same author] & independent parser and big-integer arithmetic; criterion (a); controls & accepted $42{,}489$, rejected $0$, missing $0$; five negative controls rejected $42{,}489/42{,}489$ each\\
+\texttt{certcheck\_}\allowbreak\texttt{third.rs} [HM] & third checker, criterion (b), checked \texttt{i128}; list equality & accepted $42{,}489$, rejected $0$, missing $0$; $934{,}758$ spot evaluations, $0$ failures; $455$ lines $=$ HJ output\\
+\texttt{inst.rs} [HI]; mode of \texttt{enum\_hj.rs} [HJ] & exact sweeps of instances of $\SA$ & $849{,}780$ and $254{,}934$ instances, no cover\\
+\texttt{lemma\_seven\_}\allowbreak\texttt{hk.rs}, \texttt{lemma\_}\allowbreak\texttt{seven\_hm.rs} & Lemma~\ref{lem:seven} for $\SB(b),(c)$: points and identities; exhaustive $v$ for $49$ values of $N$ per case & HK: all $N\le200{,}000$ in class and two near $10^6,10^7$; HM: $50{,}028$ cases, $0$ failures; $2.5\cdot10^8$ values of $v$, no cover\\
+\texttt{lemma\_seven\_}\allowbreak\texttt{chkB.rs} [HP] & Lemma~\ref{lem:seven} as stated here (including $C_1$ on $J$, at $t_8$, $t_*$): Steps 1--3 for all $N\le10^6$ in the classes, every $i$ for $N\le20{,}000$ & $83{,}332$ values of $N$ per case, $0$ failures; fails at $N=13$, $15$ as required (negative control) \\
+\texttt{lemma\_seven\_}\allowbreak\texttt{exact.rs} [HQ] & Lemma~\ref{lem:seven} decided per $N$ without using the times of the proof: good set of $U$ on $I$, then every $v$ up to the bound from the longest piece & all $N\le1500$ in the classes from $13$ and from $15$ ($124$ values each): no covering extra speed; a positive control recovers a known $k=9$ cover \\
+\bottomrule
+\end{tabularx}
+\caption{Programs.}\label{tab:programs}
+\end{table}
+
+\paragraph{Controls of the enumeration.} For $k=9$ the enumerators of HI and HJ reproduce the known nine-speed structure and, with a search for an extra speed, exactly the $46$ residue classes mod $315$ of the known $k=9$ failures (which contain the class $N\equiv64$ of Theorem~\ref{thm:fail}); HO, the third search code in its first form, was not run for $k=9$. Its extension HT gives with the mask condition the same $12$ covers of size at most $8$ as HI and HJ, and in nine slots the same $2843$ covers with $\Phi=\emptyset$ as HJ's list; its extra-speed search was not run. HI used for nine slots the single configuration $P=\{1,3,5,6,7,8\}$, together with the eight-speed cores (all configurations) and the extra-speed search. HJ ran all configurations for nine slots, whose instances give $30$ of the classes; its eight-speed cores with an extra speed give $18$, and the union is the $46$. For $k=6$, six slots, without the mask condition: $575$ covers in each of HI, HJ and HO ($433$ with $\Phi\ne\emptyset$, $142$ with $\Phi=\emptyset$); HO lists one more, the cover with no type ($P=\{1,\dots,6\}$, $\Phi=\{0\}$), which the earlier runs exclude by requiring $p+q\le K-1$, in accordance with Proposition~\ref{prop:complete}. For $K=8$ the cover omitted in this way is $P=\{1,\dots,8\}$ (Theorem~\ref{thm:enum}(E3)). Strengthening the pruning bound by a factor $2$ (step at least $\mu/r$ in HI; $r\,\mathrm{cap}(s)/2\ge M$ in HO) loses solutions, as it must (negative controls). In HT, over all configurations and with the stronger bound at all nodes but the last of a branch, $693$ of the $2308$ covers are lost, among them $8$ of the $455$. Deleting any type from each of the $32$ families of $P=\{1,3,5,7\}$ leaves a non-cover ($128/128$). Earlier model outputs ($98$ weak solutions for $k=6$, six seven-speed cores for $k=8$) are contained in the outputs without the mask condition.
+
+\paragraph{Reviews.}
+\begin{itemize}
+\item Normal form (Lemmas~\ref{lem:dom}--\ref{lem:twohole}): written by one AI run; fresh adversarial review (HH): sound, with corrections (all merged); an exact computation of Lemma~\ref{lem:dom} and Lemma~\ref{lem:holes}(b) for $N\in\{34..60,297..330,1000,1001\}$ found $0$ failures, with controls failing as required.
+\item Limit configuration and assembly: written by one AI run (HL). The hostile review (HM) found one statement false as written (part (ii) of the normal form), since fixed, and no other mathematical defect. The second fresh review (HN) found no mathematical defect and gave ``sound with edits'', labelling the result proved pending an independent run for $P=\{1,3,5,7\}$; the run has been done since (HO, the third search code in its first form). The edits of both reviews were merged. HM read \texttt{certcheck\_first.rs} line by line; HN read \texttt{enum\_hj.rs} in full and the relevant parts of \texttt{enum\_hi.rs} against the model of Section~\ref{sec:limit}.
+\item Lemma~\ref{lem:seven}: part (2) and the $\SB(b)$ case of part (1) were written by the certificate author (an AI run) and re-derived by hand in the assembly (HL). HM records a machine check (\texttt{lemma\_seven\_hm.rs}) but no hand re-derivation of them; HN states that it did not check the polynomial inequalities of this argument. A later AI review (HQ, below) re-derived Steps 1--3 by hand, including the new use of the third speed $C_1$ in the case $\SB(a)$, and with a program that does not use the times of the proof decided the lemma exactly for all $N\le1500$ in the two classes (from $13$ and from $15$): no covering extra speed.
+\item This rewriting has had one AI review (HQ), with verdict ``sound with edits''. It did not rerun the enumerations or the certificates. Its edits were applied afterwards. A further AI review checked the changed passages against the earlier version and the saved records, with verdict ``sound with edits''; it ran no program. The edits it asked for have not been re-reviewed.
+\item On 30 November 2026 the two certificate checkers were rebuilt from the packaged sources and rerun on the packaged files, with $42{,}489$ certificates accepted by each. The enumerations were not rerun from the package. Later the same day the outline (Section~\ref{sec:outline}) was rewritten, Section~\ref{sec:prior} was added, and references and file names were updated; these changes were then read in a final AI reading (no program run). A further AI review later compared the changed passages with the previous version; its own requested edits have not been re-reviewed. The reports of the normal-form review, of the review of the rewrite and of the two later readings are saved as transcriptions made by another AI run, some written after the fact. The third search code's specification came from a reviewer who had read the two earlier programs (see the limits below).
+\item Afterwards HO was extended to all configurations (HT). A later AI review rebuilt the final source of HT and reran the sizes up to $8$ and the comparisons, with the same results; it did not review the algorithm. The edits of this document made after the comparison named in the previous item, among them the account of HT, have not been reviewed.
+\end{itemize}
+
+\paragraph{Limits of independence.}
+\begin{itemize}
+\item All authors and reviewers are AI runs (Claude models of different tiers). No human has read the proofs or the programs.
+\item Three search codes cover all configurations up to size $8$ with element-wise equal lists: HI and HJ, written from one specification, and HO with its extension HT, which share all search code and count as \emph{one} implementation. The lists are compared in $(P,H$, polynomials, class, size, $\Phi)$; sets of residues are compared only as nonempty. The bounded program HM is a further check, not complete by itself. The independence of the third code is limited: its specification came from a reviewer who had read HI and HJ and who stated in it results expected from their outputs, which the run was then checked against; HO was written without reading their sources; HT reused HO's search code (larger arrays, new driver and comparison), and the run that wrote it had seen earlier counts. All these programs were written by Claude models and model the same interval model. That each program implements the interval model of Section~\ref{sec:limit} is not proved for any of them; what checking there was, was by reading.
+\item Certificate generator and first checker were written by the same AI run; the third checker was written by a reviewer but uses the generator's criterion (b); only \texttt{certcheck\_first.rs} uses criterion (a).
+\item The proof as written here is not formalized; the theorem and Corollary~\ref{cor:main} are verified in Lean by a route that differs in places (those noted are listed in Section~\ref{sec:statement}) (rebuilt from a fresh copy on the same machine with prebuilt Mathlib; no full kernel replay). The record and limits above concern the earlier computer-assisted proof. The threshold $m_0$ is not effective (compactness in Proposition~\ref{prop:limit}). $J(8,m)$ for all $m\ge8$ is not claimed.
+\item As written here, Corollary~\ref{cor:main} uses results of~\cite{EE}; it is also itself the Lean theorem \texttt{PX.thresholds\_sets}. All of these have the build limits stated in Section~\ref{sec:cor} under ``Status of the inputs''.
+\item Only the limited literature search of Section~\ref{sec:prior} has been made.
+\end{itemize}
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{EEs} V.~Bonfioli, \emph{Eight added speeds, but not nine: a time window for lonely runners (short version)}. 1 December 2026; at \repo.
+\bibitem{EE} V.~Bonfioli, \emph{Eight added speeds, but not nine: a time window for lonely runners (full version)}. 1 December 2026 (a paper which this document accompanies), with its Lean development and program package; at \repo. Theorem and lemma numbers cited here are those of that version.
+\bibitem{A} Alswek123 (GitHub account name), \emph{lonely-runner-two-replacements}, GitHub repository, \url{https://github.com/Alswek123/lonely-runner-two-replacements}, commit \texttt{b1b7374f} (26 November 2026), in particular \texttt{four-replacements/} and \texttt{equality/equality.tex}; unrefereed. The same repository contains \texttt{four-replacements/paired-converse.pdf}, \emph{A converse for sparse tight lonely runner modifications}, research draft, 26 November 2026, at the same commit.
+\bibitem{GK} V.~Giri and N.~Kravitz, \emph{The structure of Lonely Runner spectra}, arXiv:2304.01462 (version 4, 30 March 2025).
+\bibitem{Kr} N.~Kravitz, \emph{Barely lonely runners and very lonely runners}, arXiv:1912.06034.
+\bibitem{Si} D.~H.~Silver, \emph{Unconditional computer-assisted proofs and Lean 4 verification of the lonely runner conjecture up to 18 runners}, Zenodo record 24662550, version 1.0.1 (dated 29 November 2026), doi:10.5281/zenodo.24662550; repository \url{https://github.com/silverdavi/lonely-runner}; accessed 30 November 2026.
+\end{thebibliography}
+
+\end{document}

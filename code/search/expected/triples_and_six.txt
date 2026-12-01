@@ -1,0 +1,107 @@
+## dec
+m=3 N=7 slack=1/1 fails=0 families=0 maxlast=11 nodes=2119
+m=4 N=8 slack=1/1 fails=0 families=0 maxlast=23 nodes=678
+m=5 N=9 slack=1/1 fails=0 families=0 maxlast=23 nodes=410
+m=6 N=10 slack=1/1 fails=0 families=0 maxlast=55 nodes=372
+m=7 N=11 slack=1/1 fails=0 families=0 maxlast=41 nodes=396
+m=8 N=12 slack=1/1 fails=0 families=0 maxlast=49 nodes=445
+m=9 N=13 slack=1/1 fails=0 families=0 maxlast=64 nodes=509
+m=10 N=14 slack=1/1 fails=0 families=0 maxlast=71 nodes=596
+m=11 N=15 slack=1/1 fails=0 families=0 maxlast=83 nodes=665
+m=12 N=16 slack=1/1 fails=0 families=0 maxlast=97 nodes=753
+m=13 N=17 slack=1/1 fails=0 families=0 maxlast=111 nodes=843
+m=14 N=18 slack=1/1 fails=0 families=0 maxlast=127 nodes=960
+m=15 N=19 slack=1/1 fails=0 families=0 maxlast=143 nodes=1078
+m=16 N=20 slack=1/1 fails=0 families=0 maxlast=161 nodes=1223
+m=17 N=21 slack=1/1 fails=0 families=0 maxlast=179 nodes=1361
+m=18 N=22 slack=1/1 fails=0 families=0 maxlast=199 nodes=1493
+m=19 N=23 slack=1/1 fails=0 families=0 maxlast=219 nodes=1656
+m=20 N=24 slack=1/1 fails=0 families=0 maxlast=241 nodes=1809
+m=21 N=25 slack=1/1 fails=0 families=0 maxlast=263 nodes=1960
+m=22 N=26 slack=1/1 fails=0 families=0 maxlast=287 nodes=2132
+m=23 N=27 slack=1/1 fails=0 families=0 maxlast=311 nodes=2294
+m=24 N=28 slack=1/1 fails=0 families=0 maxlast=337 nodes=2462
+m=25 N=29 slack=1/1 fails=0 families=0 maxlast=363 nodes=2649
+## box true
+  covered_by_point_families=0
+m=3 N=7 B=150 slack=1/1 triples=573800 brute_fail(all>m)=0 brute_fail(some<=m)=0 dec_in_box=0 dec_total=0 families=0 missed=0 extra=0
+  covered_by_point_families=0
+m=4 N=8 B=150 slack=1/1 triples=573800 brute_fail(all>m)=0 brute_fail(some<=m)=0 dec_in_box=0 dec_total=0 families=0 missed=0 extra=0
+  covered_by_point_families=0
+m=5 N=9 B=150 slack=1/1 triples=573800 brute_fail(all>m)=0 brute_fail(some<=m)=0 dec_in_box=0 dec_total=0 families=0 missed=0 extra=0
+  covered_by_point_families=0
+m=8 N=12 B=150 slack=1/1 triples=573800 brute_fail(all>m)=0 brute_fail(some<=m)=0 dec_in_box=0 dec_total=0 families=0 missed=0 extra=0
+## six control
+m=6 units=1 ok=true
+m=7 units=5008 ok=false
+m=8 units=5386 ok=false
+m=9 units=5445 ok=false
+m=10 units=5698 ok=false
+m=11 units=5865 ok=false
+m=12 units=6416 ok=false
+m=13 units=6325 ok=false
+m=14 units=6850 ok=false
+m=15 units=7060 ok=false
+m=16 units=7522 ok=false
+m=17 units=7588 ok=false
+m=18 units=8174 ok=false
+m=19 units=8164 ok=false
+m=20 units=8680 ok=false
+m=21 units=8939 ok=false
+m=22 units=9228 ok=false
+m=23 units=9391 ok=false
+m=24 units=9931 ok=false
+m=25 units=10032 ok=false
+m=26 units=10567 ok=false
+m=27 units=10834 ok=false
+m=28 units=11236 ok=false
+m=29 units=11416 ok=false
+m=30 units=11990 ok=false
+m=31 units=12002 ok=false
+m=32 units=12523 ok=false
+m=33 units=12809 ok=false
+m=34 units=13226 ok=false
+m=35 units=13353 ok=false
+m=36 units=13966 ok=false
+m=37 units=14022 ok=false
+m=38 units=14517 ok=false
+m=39 units=14771 ok=false
+m=40 units=15128 ok=false
+TOTAL k=6 m=6..40 shift=1 units=334063 failed_m=34
+## six true level 6..40
+m=6 units=110207337 ok=true
+m=7 units=8797996 ok=true
+m=8 units=2678127 ok=true
+m=9 units=1450169 ok=true
+m=10 units=1159771 ok=true
+m=11 units=1074831 ok=true
+m=12 units=1045669 ok=true
+m=13 units=1089464 ok=true
+m=14 units=1120806 ok=true
+m=15 units=1176630 ok=true
+m=16 units=1252458 ok=true
+m=17 units=1357954 ok=true
+m=18 units=1459512 ok=true
+m=19 units=1579638 ok=true
+m=20 units=1703047 ok=true
+m=21 units=1843358 ok=true
+m=22 units=1962480 ok=true
+m=23 units=2116159 ok=true
+m=24 units=2265834 ok=true
+m=25 units=2399189 ok=true
+m=26 units=2565704 ok=true
+m=27 units=2713908 ok=true
+m=28 units=2874614 ok=true
+m=29 units=3076135 ok=true
+m=30 units=3162942 ok=true
+m=31 units=3355502 ok=true
+m=32 units=3540784 ok=true
+m=33 units=3705744 ok=true
+m=34 units=3907426 ok=true
+m=35 units=4173696 ok=true
+m=36 units=4365547 ok=true
+m=37 units=4584292 ok=true
+m=38 units=4789231 ok=true
+m=39 units=4991127 ok=true
+m=40 units=5233351 ok=true
+TOTAL k=6 m=6..40 shift=0 units=204780432 failed_m=0

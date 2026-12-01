@@ -1,0 +1,1 @@
+SUMMARY classdead=224 maskdead=1140 k=7 zmax=4 nmax=6 weak=false configs=1524 cfgs_with_model_solutions=0 model_solutions=0 exact_hits=0 nodes=5302 slack_hist(h-b-1)={0: 9, 1: 100, 2: 397, 3: 598, 4: 357, 5: 63}

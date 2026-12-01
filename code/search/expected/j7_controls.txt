@@ -1,0 +1,133 @@
+# window_prune_a 7 9 13 shifted
+FAIL(leaf) m=9 N=16 speeds=[10, 11, 12, 13, 14, 16, 30]
+FAIL(leaf) m=9 N=16 speeds=[10, 11, 12, 13, 14, 16, 45]
+FAIL(leaf) m=9 N=16 speeds=[10, 11, 12, 13, 14, 16, 60]
+FAIL(leaf) m=9 N=16 speeds=[10, 11, 12, 13, 14, 16, 75]
+FAIL(leaf) m=9 N=16 speeds=[10, 11, 12, 13, 14, 16, 90]
+m=9 k=7 N=16 mode=wit2LSPBZ items=68534329 nodes=[138, 22636, 3031542, 19503897, 35607009, 1823660, 0] leafc=126111 units=2721639993 witnodes=1001536 sortnodes=222859 measprune=91 lazyp=51572160 maxlastw=2547 fails=108 pfails=26 status=RESOLVED-FALSE
+FAIL(leaf) m=10 N=17 speeds=[11, 12, 13, 14, 15, 17, 32]
+FAIL(leaf) m=10 N=17 speeds=[11, 12, 13, 14, 15, 17, 48]
+FAIL(leaf) m=10 N=17 speeds=[11, 12, 13, 14, 15, 17, 64]
+FAIL(leaf) m=10 N=17 speeds=[11, 12, 13, 14, 15, 17, 80]
+FAIL(leaf) m=10 N=17 speeds=[11, 12, 13, 14, 15, 17, 96]
+m=10 k=7 N=17 mode=wit2LSPBZ items=15635950 nodes=[106, 10444, 634278, 3830082, 8374723, 541666, 0] leafc=31528 units=477887894 witnodes=588081 sortnodes=55033 measprune=189 lazyp=11179579 maxlastw=1679 fails=140 pfails=38 status=RESOLVED-FALSE
+FAIL(leaf) m=11 N=18 speeds=[12, 13, 14, 15, 16, 18, 34]
+FAIL(leaf) m=11 N=18 speeds=[12, 13, 14, 15, 16, 18, 51]
+FAIL(leaf) m=11 N=18 speeds=[12, 13, 14, 15, 16, 18, 68]
+FAIL(leaf) m=11 N=18 speeds=[12, 13, 14, 15, 16, 18, 85]
+FAIL(leaf) m=11 N=18 speeds=[12, 13, 14, 15, 16, 18, 102]
+m=11 k=7 N=18 mode=wit2LSPBZ items=7434228 nodes=[91, 6372, 208482, 1657937, 3696402, 441060, 0] leafc=102186 units=210760894 witnodes=454193 sortnodes=40797 measprune=478 lazyp=4691218 maxlastw=3839 fails=303 pfails=34 status=RESOLVED-FALSE
+FAIL(leaf) m=12 N=19 speeds=[13, 14, 15, 16, 17, 19, 36]
+FAIL(leaf) m=12 N=19 speeds=[13, 14, 15, 16, 17, 19, 54]
+FAIL(leaf) m=12 N=19 speeds=[13, 14, 15, 16, 17, 19, 72]
+FAIL(leaf) m=12 N=19 speeds=[13, 14, 15, 16, 17, 19, 90]
+FAIL(leaf) m=12 N=19 speeds=[13, 14, 15, 16, 17, 19, 108]
+m=12 k=7 N=19 mode=wit2LSPBZ items=4579720 nodes=[83, 4540, 106840, 937059, 2297334, 213868, 0] leafc=40332 units=137432677 witnodes=457783 sortnodes=15191 measprune=905 lazyp=2581027 maxlastw=2447 fails=191 pfails=70 status=RESOLVED-FALSE
+FAIL(leaf) m=13 N=20 speeds=[14, 15, 16, 17, 18, 20, 38]
+FAIL(leaf) m=13 N=20 speeds=[14, 15, 16, 17, 18, 20, 57]
+FAIL(leaf) m=13 N=20 speeds=[14, 15, 16, 17, 18, 20, 76]
+FAIL(leaf) m=13 N=20 speeds=[14, 15, 16, 17, 18, 20, 95]
+FAIL(leaf) m=13 N=20 speeds=[14, 15, 16, 17, 18, 20, 114]
+m=13 k=7 N=20 mode=wit2LSPBZ items=3782400 nodes=[78, 3605, 72396, 640524, 1837208, 275113, 0] leafc=68534 units=117352358 witnodes=476715 sortnodes=15986 measprune=1514 lazyp=1945196 maxlastw=5507 fails=674 pfails=70 status=RESOLVED-FALSE
+TOTAL k=7 m=9..13 shift=1 mode=wit2LSPBZ units=3665073816 nodes+leaf=86147864 items=99966627
+# window_prune_b 7 9 13 shifted
+FAIL m=9 speeds=[10, 11, 12, 13, 14, 16]+30
+FAIL m=9 speeds=[10, 11, 12, 13, 14, 16]+45
+FAIL m=9 speeds=[10, 11, 12, 13, 14, 16]+60
+FAIL m=9 speeds=[10, 11, 12, 13, 14, 16]+75
+m=9 k=7 N=16 calls=8420052 units=2211697028 fails=134 status=RESOLVED-FALSE
+FAIL m=10 speeds=[11, 12, 13, 14, 15, 17]+32
+FAIL m=10 speeds=[11, 12, 13, 14, 15, 17]+48
+FAIL m=10 speeds=[11, 12, 13, 14, 15, 17]+64
+FAIL m=10 speeds=[11, 12, 13, 14, 15, 17]+80
+m=10 k=7 N=17 calls=2215113 units=392990643 fails=178 status=RESOLVED-FALSE
+FAIL m=11 speeds=[12, 13, 14, 15, 16, 18]+34
+FAIL m=11 speeds=[12, 13, 14, 15, 16, 18]+51
+FAIL m=11 speeds=[12, 13, 14, 15, 16, 18]+68
+FAIL m=11 speeds=[12, 13, 14, 15, 16, 18]+85
+m=11 k=7 N=18 calls=1321305 units=174672790 fails=337 status=RESOLVED-FALSE
+FAIL m=12 speeds=[13, 14, 15, 16, 17, 19]+36
+FAIL m=12 speeds=[13, 14, 15, 16, 17, 19]+54
+FAIL m=12 speeds=[13, 14, 15, 16, 17, 19]+72
+FAIL m=12 speeds=[13, 14, 15, 16, 17, 19]+90
+m=12 k=7 N=19 calls=980937 units=116420601 fails=261 status=RESOLVED-FALSE
+FAIL m=13 speeds=[14, 15, 16, 17, 18, 20]+38
+FAIL m=13 speeds=[14, 15, 16, 17, 18, 20]+57
+FAIL m=13 speeds=[14, 15, 16, 17, 18, 20]+76
+FAIL m=13 speeds=[14, 15, 16, 17, 18, 20]+95
+m=13 k=7 N=20 calls=886796 units=101125050 fails=744 status=RESOLVED-FALSE
+TOTAL k=7 m=9..13 shift=1 bug=0 units=2996906112 fails=1654
+# mirror shifted 9..13 and 14..40
+m=9 units=75075 ok=false
+m=10 units=78268 ok=false
+m=11 units=85112 ok=false
+m=12 units=87586 ok=false
+m=13 units=96851 ok=false
+TOTAL k=7 m=9..13 shift=1 units=422892 failed_m=5
+m=14 units=101349 ok=false
+m=15 units=103127 ok=false
+m=16 units=108603 ok=false
+m=17 units=116899 ok=false
+m=18 units=120561 ok=false
+m=19 units=127673 ok=false
+m=20 units=135310 ok=false
+m=21 units=141242 ok=false
+m=22 units=148343 ok=false
+m=23 units=158061 ok=false
+m=24 units=162655 ok=false
+m=25 units=170953 ok=false
+m=26 units=179232 ok=false
+m=27 units=186375 ok=false
+m=28 units=193512 ok=false
+m=29 units=203314 ok=false
+m=30 units=207549 ok=false
+m=31 units=217128 ok=false
+m=32 units=226964 ok=false
+m=33 units=233166 ok=false
+m=34 units=241367 ok=false
+m=35 units=252943 ok=false
+m=36 units=259560 ok=false
+m=37 units=270394 ok=false
+m=38 units=281850 ok=false
+m=39 units=289831 ok=false
+m=40 units=299302 ok=false
+TOTAL k=7 m=14..40 shift=1 units=5137263 failed_m=27
+# window_search 7 14 14 I0 1
+POINTFAIL m=14 speeds=[15, 16, 17, 18, 19, 20] good set = points [(1, 21)]
+FAIL m=14 N=21 speeds=[15, 16, 17, 18, 19, 21, 40]
+FAIL m=14 N=21 speeds=[15, 16, 17, 18, 19, 21, 60]
+FAIL m=14 N=21 speeds=[15, 16, 17, 18, 19, 21, 80]
+FAIL m=14 N=21 speeds=[15, 16, 17, 18, 19, 21, 100]
+FAIL m=14 N=21 speeds=[15, 16, 17, 18, 19, 21, 120]
+FAIL m=14 N=21 speeds=[15, 16, 17, 18, 19, 21, 140]
+FAIL m=14 N=21 speeds=[15, 16, 17, 18, 19, 21, 160]
+FAIL m=14 N=21 speeds=[15, 16, 17, 18, 19, 21, 180]
+FAIL m=14 N=21 speeds=[15, 16, 17, 18, 19, 21, 200]
+FAIL m=14 N=21 speeds=[15, 16, 17, 18, 19, 21, 220]
+POINTFAIL m=14 speeds=[15, 16, 17, 18, 20, 38] good set = points [(1, 21)]
+POINTFAIL m=14 speeds=[15, 16, 17, 18, 20, 57] good set = points [(1, 21)]
+POINTFAIL m=14 speeds=[15, 16, 17, 18, 20, 76] good set = points [(1, 21)]
+POINTFAIL m=14 speeds=[15, 16, 17, 18, 20, 95] good set = points [(1, 21)]
+m=14 k=7 N=21 iv=I0 nodes=[93, 5659, 204122, 4056856, 25922783, 34889227, 0] lastlevel_checks=3801861 max_last_w=3671 fails=625 pointfails=106 status=RESOLVED-FALSE
+# a_k6m6
+m=6 k=6 N=13 mode=wit2LSPBZ items=4654405 nodes=[126, 20741, 2256697, 2000583, 138097, 0] leafc=2568 units=151990051 witnodes=71392 sortnodes=11459 measprune=0 lazyp=4180654 maxlastw=482 fails=0 pfails=0 status=RESOLVED-TRUE
+TOTAL k=6 m=6..6 shift=0 mode=wit2LSPBZ units=151990051 nodes+leaf=4418812 items=4654405
+# b_k6m6
+m=6 k=6 N=13 calls=235625 units=126809489 fails=0 status=RESOLVED-TRUE
+TOTAL k=6 m=6..6 shift=0 bug=0 units=126809489 fails=0
+# a_k6ctl
+m=7 k=6 N=13 mode=wit2LSPBZ items=15323460 nodes=[177, 40266, 6006428, 7510897, 959688, 0] leafc=17839 units=535479316 witnodes=277402 sortnodes=112180 measprune=13 lazyp=13729775 maxlastw=659 fails=21 pfails=12 status=RESOLVED-FALSE
+m=8 k=6 N=14 mode=wit2LSPBZ items=1603615 nodes=[107, 10633, 404557, 880853, 117213, 0] leafc=12125 units=43831087 witnodes=65384 sortnodes=11309 measprune=29 lazyp=1235802 maxlastw=1583 fails=74 pfails=12 status=RESOLVED-FALSE
+m=9 k=6 N=15 mode=wit2LSPBZ items=545028 nodes=[84, 5128, 88946, 294614, 50018, 0] leafc=17137 units=13069852 witnodes=38860 sortnodes=4322 measprune=67 lazyp=349911 maxlastw=1091 fails=76 pfails=16 status=RESOLVED-FALSE
+m=10 k=6 N=16 mode=wit2LSPBZ items=299548 nodes=[74, 3280, 37960, 150561, 33579, 0] leafc=9563 units=7709294 witnodes=34695 sortnodes=2806 measprune=151 lazyp=161230 maxlastw=2547 fails=107 pfails=25 status=RESOLVED-FALSE
+m=11 k=6 N=17 mode=wit2LSPBZ items=243129 nodes=[68, 2389, 27831, 116570, 30135, 0] leafc=7083 units=6476449 witnodes=34707 sortnodes=2169 measprune=264 lazyp=118452 maxlastw=1679 fails=133 pfails=34 status=RESOLVED-FALSE
+m=12 k=6 N=18 mode=wit2LSPBZ items=239872 nodes=[64, 1893, 22058, 100869, 28180, 0] leafc=27861 units=6206828 witnodes=36592 sortnodes=1565 measprune=519 lazyp=94507 maxlastw=3839 fails=258 pfails=34 status=RESOLVED-FALSE
+TOTAL k=6 m=7..12 shift=1 mode=wit2LSPBZ units=612772826 nodes+leaf=17016728 items=18254652
+# b_k6ctl
+m=7 k=6 N=13 calls=788211 units=450795139 fails=33 status=RESOLVED-FALSE
+m=8 k=6 N=14 calls=178026 units=36027593 fails=86 status=RESOLVED-FALSE
+m=9 k=6 N=15 calls=89243 units=10775116 fails=92 status=RESOLVED-FALSE
+m=10 k=6 N=16 calls=65048 units=6525797 fails=132 status=RESOLVED-FALSE
+m=11 k=6 N=17 calls=59424 units=5551008 fails=167 status=RESOLVED-FALSE
+m=12 k=6 N=18 calls=59117 units=5331314 fails=292 status=RESOLVED-FALSE
+TOTAL k=6 m=7..12 shift=1 bug=0 units=515005967 fails=802

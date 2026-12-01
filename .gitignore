@@ -1,0 +1,14 @@
+.DS_Store
+lean/.lake/
+_out/
+*.olean
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.bak*
+target/
+!code/search/expected/*
+!code/j8/data/*

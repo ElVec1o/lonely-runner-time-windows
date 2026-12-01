@@ -1,0 +1,754 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array,booktabs}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{float}
+\usepackage{fancyvrb}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb{R}}}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{00AC}{\ensuremath{\neg}}
+\DeclareUnicodeCharacter{2194}{\ensuremath{\leftrightarrow}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\emergencystretch=3em
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Eight added speeds, but not nine: a time window for lonely runners},pdfauthor={Vico Bonfioli}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{question}{Question}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\nd}[1]{\lVert #1\rVert}
+\newcommand{\ML}{\mathrm{ML}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cT}{\mathcal{T}}
+% single place for the repository address and DOI
+\newcommand{\repo}{\texttt{github.com/ElVec1o/lonely-runner-time-windows}}
+
+\title{Eight added speeds, but not nine:\\ a time window for lonely runners\\[3pt]\large (short version)}
+\author{Vico Bonfioli}
+\date{1 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Write $\nd{x}$ for the distance from $x$ to the nearest integer, and put $N=m+k+1$ for positive integers $m,k$; when $k$ distinct speeds above $m$ join the speeds $1,\dots,m$, the number $N-1=m+k$ is the number of moving runners. At every time $t$ in the \emph{window} $[\frac1N,\frac{N-1}{mN}]$, each speed $v\le m$ satisfies $\nd{vt}\ge1/N$. Given any $k$ further positive integer speeds, is $\nd{wt}\ge1/N$ for each of them at some time of the window? For $k\le6$, yes for every $m\ge k$ (not new for $k\le2$). For $k=7,8$, yes for all large $m$, with no explicit bound (for $k=7$ also when $8\le m\le40$). For each $k\ge9$, no for infinitely many $m$; for $k\ge35$, no for every $m\ge\max(k+1,730-k)$. A failure concerns only this window; it is no counterexample to the Lonely Runner Conjecture. For any fixed $k$ and large $m$ the resulting cases of the conjecture are, by our reading, claimed in an unrefereed draft; what we put forward is the window statement. Other cases overlap further claims. The statements are formalised in Lean~4. No human has checked the proofs and nothing is refereed; AI systems produced the proofs and text (limits: Section~\ref{sec:status}).
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+\paragraph{Runners.} Several runners start together on a circular track of length $1$ and run at constant, distinct, positive integer speeds, while one more runner stays at the start. At time $t$ the runner with speed $v$ is at distance $\nd{vt}$ from the start. For a finite set $V$ of speeds let $\ML(V)=\max_t\min_{v\in V}\nd{vt}$. The Lonely Runner Conjecture of Wills~\cite{Wi} and Cusick~\cite{Cu} (see the survey~\cite{PS}) says that $\ML(V)\ge1/(|V|+1)$: at some time every moving runner is at least that far from the one who stays. The set $[m]=\{1,\dots,m\}$ shows that the bound cannot be raised.
+
+\paragraph{A covering question.} Fix a level $1/N$. Call a speed $v$ \emph{good} at time $t$ if $\nd{vt}\ge1/N$ and \emph{bad} otherwise. The times at which $v$ is bad are the disjoint short intervals
+\[
+ E(v,z)=\Bigl(\frac{zN-1}{Nv},\frac{zN+1}{Nv}\Bigr),\qquad z\in\ZZ .
+\]
+A time at which all speeds of a set are good exists in a given interval exactly when the bad intervals of these speeds do \emph{not} cover that interval. A set of speeds with bad intervals covering an interval is said to \emph{cover} it.
+
+\paragraph{The window.} We keep the speeds $1,\dots,m$, add $k$ further speeds, and take $N=m+k+1$, one more than the number of moving runners. The \emph{window} is
+\[
+ I_k(m)=\Bigl[\tfrac1N,\ \tfrac{N-1}{mN}\Bigr].
+\]
+For $t\in I_k(m)$ and every $v\le m$ one has $vt\in[\frac1N,1-\frac1N]$, so \emph{every speed of $[m]$ is good on the whole window}. It is the first interval of times with this property: before $1/N$ the speed $1$ is bad, and just after $\frac{N-1}{mN}$ the speed $m$ is. The \emph{window statement} $J(k,m)$ says: for all positive integers $w_1,\dots,w_k$ some $t\in I_k(m)$ makes all $w_i$ good. In covering words: $k$ speeds never cover $I_k(m)$. It implies $\ML([m]\cup\{w_1,\dots,w_k\})\ge1/N$. Write $J(k)$ for ``$J(k,m)$ holds for every $m\ge k$''. A set \emph{covers $(N,m)$} if it covers $[\frac1N,\frac{N-1}{mN}]$.
+
+Why ask this? The window is a natural place to look for a good time of $[m]\cup W$, because there the $m$ old runners need no attention and the question is only about the dilates $w_it$ of the $k$ new speeds. Fixed intervals of this kind are used in~\cite{R,P}. The theorem below determines, for large $m$, how many new speeds this test can always handle: eight, but not nine.
+
+\begin{theorem}[Main theorem]\label{thm:main}
+Let $k,m\ge1$ be integers and $N=m+k+1$.
+\begin{enumerate}[label=\textup{(\alph*)},ref=\alph*]
+\item\label{it:six} If $k\le6$, then $J(k,m)$ holds for every $m\ge k$.
+\item\label{it:seven} $J(7,m)$ holds for every $m$ with $8\le m\le40$.
+\item\label{it:eight} There is an integer $m_0$ such that $J(8,m)$ and $J(7,m)$ hold for every $m\ge m_0$. The proof gives no value of $m_0$.
+\item\label{it:nine} Let $k\ge9$, and let $\ell\ge0$ be an integer such that $N=315\ell+64\ge2k+2$; put $m=N-k-1$. There are $k$ distinct integers $w_1,\dots,w_k>m$ that cover $I_k(m)$. Hence for every $k\ge9$, $J(k,m)$ is false for infinitely many $m$.
+\item\label{it:many} Let $k\ge35$ and $m\ge\max(k+1,\,730-k)$. There are $k$ distinct integers $w_1,\dots,w_k>m$ that cover $I_k(m)$. So $J(k,m)$ is false; in particular $J(35,m)$ is false for every $m\ge695$, and for $k\ge365$ the statement $J(k,m)$ is false for every $m\ge k+1$.
+\end{enumerate}
+\end{theorem}
+\begin{corollary}[Two thresholds]\label{cor:two}
+There are integers $K_+=8$ and $K_-$ with $9\le K_-\le35$ such that, for $k\ge1$, $J(k,m)$ holds for all sufficiently large $m$ exactly when $k\le K_+$, and fails for all sufficiently large $m$ exactly when $k\ge K_-$.
+\end{corollary}
+\noindent The proof is in Section~\ref{sec:tools}. In that written proof, $K_+=8$ uses only part~(\ref{it:eight}) for $k=8$, Lemma~\ref{lem:mono} and the nine-speed result (part~(\ref{it:nine}) at $k=9$); part~(\ref{it:many}) is used only for $K_-\le35$. This describes the written argument only: the Lean proof of \texttt{PX.two\_thresholds\_eight} is organised through earlier statements, among them $J(6)$. The value of $K_-$ is not known: for $9\le k\le34$ we do not know whether $J(k,m)$ fails for \emph{all} large $m$.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{l p{0.74\textwidth}}
+\toprule
+$k$ & what is known about $J(k,m)$ \\
+\midrule
+$1,2$ & true for all $m\ge k$ (not new: $k=1$ is elementary, for $k=2$ see~\cite{R}) \\
+$3$--$6$ & true for all $m\ge k$ \\
+$7$ & true for $8\le m\le40$ and for all $m\ge m_0$ ($m_0$ not explicit); $m=7$ undecided; no particular $m\ge41$ is decided \\
+$8$ & true for all $m\ge m_0$ ($m_0$ not explicit); whether it holds for every $m\ge8$ is open \\
+$9$--$34$ & false for all $m=315\ell+63-k$ with $315\ell+64\ge2k+2$; not known whether false for all large $m$ \\
+$35$--$364$ & false for every $m\ge730-k$; also, by part~(\ref{it:nine}), at all $m=315\ell+63-k$ with $315\ell+64\ge2k+2$; for some $k$ such values lie below $730-k$ (for $k=35$: $m=343$, $\ell=1$) \\
+$\ge365$ & false for every $m\ge k+1$; $m=k$ not decided \\
+\bottomrule
+\end{tabular}
+\caption{The window statement. The table lists what this paper states, not every $m$ at which a failure follows. $J(k)$ concerns $m\ge k$; we have not studied the range $m<k$.}\label{tab:brief}
+\end{table}
+
+\paragraph{An example.} Take $k=9$ and $m=54$, so $N=64$. Each $t\in[\frac1{64},\frac7{384}]$ has $\nd{wt}<\frac1{64}$ for one of $w=56$, $57$, $58$, $59$, $61$, $63$, $384$, $496$, $660$. So $J(9,54)$ is false (Figure~\ref{fig:cover54}). The same shape persists for all $N\equiv64\pmod{315}$:
+
+\begin{proposition}[The nine speeds]\label{prop:nine}
+Let $\ell\ge0$, $N=315\ell+64$ and $m=N-10$. The speeds $N-1$, $N-3$, $N-5$, $N-6$, $N-7$, $N-8$ and
+\[
+ X_5=\tfrac{(N-4)(N-9)}5,\qquad X_7=\tfrac{(N-2)(N-8)}7,\qquad X_9=\tfrac{N(N-10)}9
+\]
+are nine distinct integers above $m$ that cover $I_9(m)$.
+\end{proposition}
+
+
+\paragraph{What this means for the conjecture.} A true instance of $J(k,m)$ gives $\ML([m]\cup\{w_1,\dots,w_k\})\ge\frac1{m+k+1}$, which is an instance of the conjecture when the $w_i$ are distinct and larger than $m$ (with repetitions the conjecture asks for more). We do not present all of these instances as new. For three speeds, the case of distinct $w_i\ge m+4$, $m\ge4$, has been claimed before, by our reading of an unrefereed draft~\cite{A}; for four speeds part of the consequence has been claimed before; for $k\le8$ and large $m$ the consequence is not presented as new (for any fixed $k$ and large $m$ it is claimed, by our reading, in~\cite{A}); and unrefereed claims~\cite{Si} contain the instances with $k\le2$, with $m+k\le17$, or with all speeds at most $1.9(m+k)$. Details and further limits are in Section~\ref{sec:prior}. The content of Theorem~\ref{thm:main}(\ref{it:six})--(\ref{it:eight}) that we put forward is the window statement.
+
+\emph{A failure of the window is not a counterexample to the conjecture, nor evidence against it}: it only excludes good times in one interval. For all the nine-speed families behind part~(\ref{it:nine}) the conjecture holds (Section~\ref{sec:nine}), and for the sets behind part~(\ref{it:many}) it holds for all large $N$ (Section~\ref{sec:notcounter}); in those cases the good times lie outside the window. A late first good time by itself is elementary (Appendix~\ref{sec:late}); the content of (\ref{it:nine}) and (\ref{it:many}) is that all of $[m]$ is kept and the window is shut up to its right end. Nothing here proves or disproves the conjecture.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=74cm,y=1cm,font=\scriptsize]
+\fill[gray!14] (1,0.25) rectangle (1.1666667,-4.95);
+\draw[densely dashed] (1,0.25)--(1,-4.95) (1.1666667,0.25)--(1.1666667,-4.95);
+\draw[line width=2.8pt] (0.997396,0.00)--(1.002604,0.00);
+\node[anchor=west,inner sep=3pt] at (1.002604,0.00) {$384$};
+\draw[line width=2.8pt] (1.000000,-0.40)--(1.031746,-0.40);
+\node[anchor=south,inner sep=2pt] at (1.015873,-0.40) {$63$};
+\draw[line width=2.8pt] (1.030242,-0.80)--(1.034274,-0.80);
+\node[anchor=west,inner sep=3pt] at (1.034274,-0.80) {$496$};
+\draw[line width=2.8pt] (1.032787,-1.20)--(1.065574,-1.20);
+\node[anchor=south,inner sep=2pt] at (1.049180,-1.20) {$61$};
+\draw[line width=2.8pt] (1.065152,-1.60)--(1.068182,-1.60);
+\node[anchor=west,inner sep=3pt] at (1.068182,-1.60) {$660$};
+\draw[line width=2.8pt] (1.067797,-2.00)--(1.101695,-2.00);
+\node[anchor=south,inner sep=2pt] at (1.084746,-2.00) {$59$};
+\draw[line width=2.8pt] (1.086207,-2.40)--(1.120690,-2.40);
+\node[anchor=south,inner sep=2pt] at (1.103448,-2.40) {$58$};
+\draw[line width=2.8pt] (1.105263,-2.80)--(1.140351,-2.80);
+\node[anchor=south,inner sep=2pt] at (1.122807,-2.80) {$57$};
+\draw[line width=2.8pt] (1.125000,-3.20)--(1.160714,-3.20);
+\node[anchor=south,inner sep=2pt] at (1.142857,-3.20) {$56$};
+\draw[line width=2.8pt] (1.159274,-3.60)--(1.163306,-3.60);
+\node[anchor=east,inner sep=3pt] at (1.159274,-3.60) {$496$};
+\draw[line width=2.8pt] (1.162121,-4.00)--(1.165152,-4.00);
+\node[anchor=east,inner sep=3pt] at (1.162121,-4.00) {$660$};
+\draw[line width=2.8pt] (1.164062,-4.40)--(1.169271,-4.40);
+\node[anchor=east,inner sep=3pt] at (1.164062,-4.40) {$384$};
+\draw[->] (0.995,-5.05)--(1.174,-5.05) node[right]{$x$};
+\foreach \p/\l in {1/{1},1.0333333/{31/30},1.0666667/{16/15},1.1/{11/10},1.1333333/{17/15},1.1666667/{7/6}}
+ {\draw (\p,-5.0)--(\p,-5.1) node[below]{$\l$};}
+\end{tikzpicture}
+\caption{The twelve bad intervals, in order from top to bottom, that cover the window for $m=54$, $N=64$, in the variable $x=64t$; the window is $[1,\frac76]$ (shaded). Each bar is $\bigl(\frac{64z-1}{w},\frac{64z+1}{w}\bigr)$, labelled by its speed $w$; the pairs $(z,w)$ are in the last column of Table~\ref{tab:chain}. The first starts left of $1$, each starts left of the end of the one above it, and the last ends right of $\frac76$. Some overlaps are small; the smallest, between the fifth and sixth bars, has length $\frac1{2596}$.}\label{fig:cover54}
+\end{figure}
+
+\paragraph{Proof ideas.} For the failures: the speeds $N,N-1,\dots$ have first bad intervals that overlap one after another and so block the window, but one speed more than allowed is needed. Remove a few of them and fill the resulting gaps with quadratic speeds of the form (product of two linear functions of $N$)$/$(small integer), one fewer than the number of gaps, because one such speed can serve two gaps. For nine speeds one residue class of $N$ suffices; for thirty-five speeds a finite tree of residue classes covers every $N\ge731$. For eight speeds: a failing set can be normalised so that each unfamiliar speed which matters in the limit is an exact quadratic in $N$, fixed by a few small integers. Along an infinite sequence of failures, either these integers stabilise or the speed becomes negligible. The limit is a finite covering problem, whose solutions are listed by a complete search, and each listed family is refuted by explicit good times. Taking the limit is why no value of $m_0$ results. For $k\le6$ the proofs use times $1/(m+j)$ and times near them, length estimates, and finite searches for small $m$.
+
+\paragraph{Status.} All parts of Theorem~\ref{thm:main}, Corollary~\ref{cor:two} and Proposition~\ref{prop:nine} are proved in Lean~4 (declarations in Appendix~\ref{sec:lean}, main statements verbatim in Appendix~\ref{sec:verbatim}; limits in Section~\ref{sec:status}). The Lean sources, programs and companion are public at \repo. This short version gives complete written proofs of Lemmas~\ref{lem:chain}--\ref{lem:mono}, of Corollary~\ref{cor:two} (from Theorem~\ref{thm:main}(\ref{it:eight})--(\ref{it:many})), of Proposition~\ref{prop:nine} and of Theorem~\ref{thm:main}(\ref{it:nine}) (the remarks in Section~\ref{sec:nine} on the conjecture and on a second instance rely on Lean and on Theorem~\ref{thm:many}, which is only outlined here). It gives the construction behind (\ref{it:many}) with all but one design left to Lean, and gives only \emph{outlines} for (\ref{it:six}), (\ref{it:seven}) and (\ref{it:eight}). A companion document~\cite{J8} gives a written, computer-assisted proof of the case $k=8$ of~(\ref{it:eight}) by a route that differs in places.
+
+\section{Chains, padding and monotonicity}\label{sec:tools}
+
+\begin{lemma}[Chain]\label{lem:chain}
+Let $[\alpha,\beta]$ be a closed interval and $(a_1,b_1),\dots,(a_n,b_n)$ open intervals with $a_1<\alpha$, $a_{i+1}<b_i$ for $1\le i<n$, and $b_n>\beta$. Then they cover $[\alpha,\beta]$.
+\end{lemma}
+\begin{proof}
+Let $t\in[\alpha,\beta]$ and let $i$ be the first index with $t<b_i$; it exists since $t\le\beta<b_n$. If $i=1$ then $t\ge\alpha>a_1$. If $i>1$ then $t\ge b_{i-1}>a_i$.
+\end{proof}
+\noindent No ordering of the left ends is needed. If $b_i$ is the right end of $E(w,z)$ and $a_{i+1}$ the left end of $E(w',z')$, then $a_{i+1}<b_i$ says that the \emph{slack} $\sigma=w+w'-N(z'w-zw')$ is positive.\hfill\refstepcounter{equation}\label{eq:slack}(\theequation)
+
+\begin{lemma}[Padding]\label{lem:pad}
+Let $N\ge2$ and $m>1$ with $N+1<2m$. If $W$ covers $(N,m)$ then $W\cup\{m\}$ covers $(N,m-1)$.
+\end{lemma}
+\begin{proof}
+A time $t\in[\frac1N,\frac{N-1}{(m-1)N}]$ with $t\le\frac{N-1}{mN}$ is covered by $W$. If $t>\frac{N-1}{mN}$ then $mtN>N-1$. On the other side $mtN\le\frac{(N-1)m}{m-1}$, which is less than $N+1$ because $N+1<2m$. So $t\in E(m,1)$.
+\end{proof}
+\noindent If the elements of $W$ exceed $m$ and are distinct, then $W\cup\{m\}$ has one more element, all above $m-1$. With $N=m+k+1$ the condition $N+1<2m$ is $m>k+2$.
+
+\begin{lemma}[Monotonicity]\label{lem:mono}
+Let $k\ge1$ and $m\ge k+2$. If $J(k+1,m-1)$ holds, then $J(k,m)$ holds. Consequently, if $J(k+1)$ holds, then $J(k,m)$ holds for every $m\ge k+2$.
+\end{lemma}
+\begin{proof}
+Both statements have the same $N=m+k+1$. Let $w_1,\dots,w_k$ be given and apply $J(k+1,m-1)$ to $w_1,\dots,w_k,m$. This gives $t\in I_{k+1}(m-1)=[\frac1N,\frac{N-1}{(m-1)N}]$ at which $m$ and all $w_i$ are good. If $t\le\frac{N-1}{mN}$, then $t\in I_k(m)$ and we are done. Otherwise $mt>1-\frac1N$. Since $m$ is good at $t$, and $|mt-1|<\frac1N$ is impossible, $mtN\ge N+1$. On the other hand
+\[
+ mtN\le\frac{m(N-1)}{m-1}=N-1+\frac{m+k}{m-1}.
+\]
+Hence $\frac{m+k}{m-1}\ge2$, that is, $m\le k+2$. So $m=k+2$, the last bound is $N+1$, and therefore $mtN=N+1$. Here $N=2k+3$ and $N+1=2m$, so $t=2/N$. If $N$ divided some $w_i$, then $w_it$ would be an integer, but $w_i$ is good at $t$. So $N$ divides no $w_i$, and every $w_i$ is good at $1/N$, which lies in $I_k(m)$. The last assertion holds because $m\ge k+2$ gives $m-1\ge k+1$.
+\end{proof}
+
+\paragraph{The thresholds.} Let $S_+$ be the set of $k$ such that $J(k,m)$ holds for all large $m$, and $S_-$ the set of $k$ such that it fails for all large $m$. These sets are disjoint. By Lemma~\ref{lem:mono}, if $k+1\in S_+$ then $k\in S_+$, so $S_+$ is closed downwards. Read contrapositively, if $J(k,m)$ is false and $m\ge k+2$ then $J(k+1,m-1)$ is false, so $S_-$ is closed upwards. By Theorem~\ref{thm:main}(\ref{it:eight}), $8\in S_+$; by~(\ref{it:nine}), $9\notin S_+$; by~(\ref{it:many}), $35\in S_-$. Hence $S_+=\{1,\dots,8\}$. Put $K_-=\min S_-$. Then $K_-\le35$, $S_-$ consists of all $k\ge K_-$, and $K_->8$ because $S_+$ and $S_-$ are disjoint. (In particular the clause on $J(7,m)$ in~(\ref{it:eight}) follows from the clause on $J(8,m)$.) \qed
+
+\section{Nine speeds: proof of Proposition~\ref{prop:nine} and of Theorem~\ref{thm:main}(\ref{it:nine})}\label{sec:nine}
+\paragraph{Proof of Proposition~\ref{prop:nine}.} The three quadratic speeds are integers: $N-4=5(63\ell+12)$, $N-8=7(45\ell+8)$, $N-10=9(35\ell+6)$. All nine exceed $m=N-10$, and they are distinct since $N-1<X_9<X_7<X_5$. In the chain of Table~\ref{tab:chain} every $z$ is an integer for the same reason.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{r l l l l}
+\toprule
+$i$ & speed $w$ & $z$ & slack \eqref{eq:slack} to interval $i+1$ & $\ell=0$: $(z,w)$\\
+\midrule
+1 & $X_9$ & $(N-10)/9$ & $N-1$ & $(6,384)$\\
+2 & $N-1$ & $1$ & $(5N+9)/7$ & $(1,63)$\\
+3 & $X_7$ & $(N-8)/7$ & $(5N-5)/7$ & $(8,496)$\\
+4 & $N-3$ & $1$ & $(N+21)/5$ & $(1,61)$\\
+5 & $X_5$ & $(N-9)/5$ & $(N+11)/5$ & $(11,660)$\\
+6 & $N-5$ & $1$ & $N-11$ & $(1,59)$\\
+7 & $N-6$ & $1$ & $N-13$ & $(1,58)$\\
+8 & $N-7$ & $1$ & $N-15$ & $(1,57)$\\
+9 & $N-8$ & $1$ & $(5N-40)/7$ & $(1,56)$\\
+10 & $X_7$ & $(N-1)/7$ & $(5N^2-113N+332)/35$ & $(9,496)$\\
+11 & $X_5$ & $(N-4)/5$ & $(5N^2-131N+324)/45$ & $(12,660)$\\
+12 & $X_9$ & $(N-1)/9$ & --- & $(7,384)$\\
+\bottomrule
+\end{tabular}
+\caption{The chain $E(w,z)$ covering $I_9(N-10)$.}\label{tab:chain}
+\end{table}
+
+\emph{All slacks are positive} for $N\ge64$: this is immediate for the linear entries, and each of the two quadratics is increasing for $N\ge14$ and positive at $N=64$. \emph{Left end:} in interval $1$ we have $w=X_9=zN$, so its left end $(zN-1)/(NzN)$ is less than $1/N$. \emph{Right end:} for interval $12$, with $w=X_9=Nm/9$ and $z=(N-1)/9$, one finds $m(zN+1)-(N-1)w=m>0$, so its right end exceeds $(N-1)/(mN)$. By Lemma~\ref{lem:chain} the nine speeds cover $(N,N-10)$. \qed
+
+\paragraph{Proof of Theorem~\ref{thm:main}(\ref{it:nine}).} Fix $\ell$ and $N=315\ell+64$. We show by induction on $k$, from $k=9$ as long as $2k+2\le N$, that some $k$ distinct integers larger than $m=N-k-1$ cover $(N,m)$. The case $k=9$ is Proposition~\ref{prop:nine}. Suppose the claim holds for $j$, with $m=N-j-1$, and that $2(j+1)+2\le N$. Then $N>2j+3$, which is the condition $N+1<2m$ of Lemma~\ref{lem:pad}; also $m>1$. The lemma adds the speed $m$, which differs from the earlier speeds (they exceed $m$), and all $j+1$ speeds exceed $m-1=N-(j+1)-1$. So the set is the nine speeds together with $N-10,N-11,\dots,N-k$. For fixed $k\ge9$ the condition $N\ge2k+2$ holds for all large $\ell$. \qed
+
+\noindent The condition $N\ge2k+2$ is what the induction uses; we do not claim that it is necessary.
+
+\paragraph{The conjecture holds for these sets.} Let $V_9(\ell)=[315\ell+54]\cup W_9(\ell)$, where $W_9(\ell)$ is the set of nine speeds. For every $\ell\ge0$ the set $V_9(\ell)$ satisfies the conjecture: this is the Lean theorem \texttt{PX.lrc\_Wfam\_all}. (For $\ell\ge1$ it comes from Theorem~\ref{thm:many}, stated in Appendix~\ref{sec:many}, with $k=9$: here $m=315\ell+54\ge369$, and the theorem needs $\varphi(q)\ge80$ for $q\in(m,m+9]$; this holds for all $q\ge271$, which is the Lean theorem \texttt{PX.phi80}, as in the full version~\cite{Full}. For $\ell=0$ the time $17/117$ is good for all of $V_9(0)$.) For $k\ge10$ no new set arises: the set of Theorem~\ref{thm:main}(\ref{it:nine}) together with $[N-k-1]$ is
+\[
+ [N-k-1]\cup\{N-k,\dots,N-10\}\cup W_9(\ell)=[N-10]\cup W_9(\ell)=V_9(\ell).
+\]
+So the conjecture holds for $[m]\cup W$ for every set $W$ produced by the proof above, for every $k\ge9$. Lean states it for $V_9(\ell)$; the passage to $k\ge10$ is this one-line set identity. The good time obtained is at level $1/N$ and is therefore not in the window $I_k(N-k-1)$, which is covered.
+
+\paragraph{A second instance.} For $m=259$, $N=269$, the nine speeds $261$, $262$, $263$, $264$, $266$, $268$, $7801$, $9879$, $13780$ also cover the window (Lean: \texttt{J9.cover259}; twelve intervals, listed in the full version~\cite{Full}); the conjecture holds for $[259]$ together with them (\texttt{J9.lrc259}). Padding this cover twenty-six times (Lemma~\ref{lem:pad}) gives $35$ speeds above $233$ that cover $I_{35}(233)$, so $J(35,233)$ is false (\texttt{PX.J35\_fails\_233}). By the same set identity, $[233]$ with these $35$ speeds is the same set as $[259]$ with the nine.
+
+\section{Thirty-five speeds: proof of Theorem~\ref{thm:main}(\ref{it:many})}\label{sec:allm}
+This section needs Lemmas~\ref{lem:chain} and~\ref{lem:pad}. The proof is a finite list of $445$ explicit designs of $35$ speeds, one for each of finitely many residue classes of $N$, with a splitting tree showing that these classes exhaust all $N\ge731$. One design is worked by hand here; the others are in the Lean sources. It is easiest to work in $x=tN$. The window becomes $[1,\frac{N-1}{m}]$ and $E(w,z)$ becomes $\bigl(\frac{zN-1}{w},\frac{zN+1}{w}\bigr)$. Until the last step $k=35$ and $m=N-36$.
+
+\paragraph{One speed too many.} For $0\le a\le35$ the \emph{pivot} $P_a$ is the speed $N-a$ with its interval $E(N-a,1)$, in $x$ the interval $\bigl(\frac{N-1}{N-a},\frac{N+1}{N-a}\bigr)$. For $N\ge72$ the $36$ pivots form a chain across the window: the slack~\eqref{eq:slack} from $P_a$ to $P_{a+1}$ is $N-2a-1>0$; $P_0$ starts at $1-\frac1N$; and $P_{35}$ ends beyond $\frac{N-1}{N-36}$ because $(N+1)(N-36)-(N-1)(N-35)=N-71>0$. All pivots are larger than $m$. So $36$ speeds block the window of $(N,N-36)$. We need to do it with $35$.
+
+\subsection{Designs}
+Remove a set $\Theta$ of pivots, indexed by their \emph{holes} $a$, and add extra speeds of the form
+\begin{equation}\label{eq:quad}
+ w=\frac{(N-a)(\alpha N-\beta)}{\gamma}+\delta,
+\end{equation}
+with small integers $a,\alpha,\beta,\gamma,\delta$, so that there are at most $35$ speeds in all (the condition used in Lean). Since there are $36$ pivots, this means that there are at most $|\Theta|-1$ extra speeds. A design is labelled $(\nu,M,b)$, where $\nu\equiv b\pmod M$ and $b\ge72$. Such a \emph{design}, for the residue class $N=b+M\ell$ ($\ell=0,1,2,\dots$), consists of $\Theta$, these speeds, and a list of links $(w_i,z_i)$, $i=1,\dots,L$, where $w_i$ is a speed of the design (a pivot not removed, or an extra speed) and $z_i=z_i^0+z_i^1\ell$ is an integer linear in $\ell$. Thus every quantity is a polynomial in $\ell$, of degree at most $2$ for speeds.
+
+\begin{lemma}[Design]\label{lem:design}
+Suppose a design for $b+M\ell$ satisfies the following, where a polynomial in $\ell$ is \emph{positive} if its constant term is positive and its other coefficients are non-negative.
+\begin{enumerate}[label=(\alph*),nosep]
+\item There are at most $35$ speeds. Each is $F(\ell)/\gamma$ with $\deg F\le2$ and $\gamma>0$, with $\gamma\mid F(0),F(1),F(2)$; and $F-\gamma m$ has positive constant term and non-negative other coefficients.
+\item \emph{(Start)} $w_1-(z_1N-1)$ is positive.
+\item \emph{(Joins)} $(z_iN+1)w_{i+1}-(z_{i+1}N-1)w_i$ is positive for $1\le i<L$.
+\item \emph{(End)} $(z_LN+1)\,m-(N-1)\,w_L$ is positive.
+\end{enumerate}
+Then for every $\ell\ge0$ its speeds are at most $35$ integers above $m=N-36$ that cover $(N,m)$.
+\end{lemma}
+\begin{proof}
+A positive polynomial is positive at every $\ell\ge0$. A polynomial of degree at most $2$ that takes values divisible by $\gamma$ at $0,1,2$ does so at every integer: in the basis $1,\ell,\binom\ell2$ its coefficients are differences of those three values. So (a) gives integer speeds above $m$. Conditions (b), (c), (d), divided by the positive denominators and speeds, say that the first interval $\bigl(\frac{z_iN-1}{w_i},\frac{z_iN+1}{w_i}\bigr)$ starts left of $1$, that each starts left of the end of its predecessor, and that the last ends right of $\frac{N-1}{m}$. Apply Lemma~\ref{lem:chain}.
+\end{proof}
+\noindent The polynomials have degree at most $4$. Positivity in this sense is a sufficient test, chosen because it is trivial to check; $b$ is taken large enough for it to hold. This is exactly the test the Lean checker \texttt{AllM.leafOK} performs.
+
+\subsection{A worked design, checked by hand}\label{sec:leaf}
+Let $N\equiv59\pmod{70}$ and $N\ge339$. This is the first design of the list. The holes are $1,4,8,18$ and there are three extra speeds
+\[
+ A=\frac{(N-4)(N-17)}{14},\qquad B=(N-1)(N-18),\qquad C=\frac{(N-8)(N-19)}{10}.
+\]
+Since $N\equiv3\pmod{14}$ and $N\equiv9\pmod{10}$, they are integers (as are the $z$ below); all exceed $N-36$. So there are $32+3=35$ speeds: four pivots removed, three speeds added. At $N=339$ they are $A=7705$, $B=108498$, $C=10592$ and the pivots $N-a$, $a\le35$, $a\notin\{1,4,8,18\}$.
+
+The chain is the pivots in increasing order of $a$, with the hole $1$ replaced by $E(B,N-18)$, the hole $4$ by $E(A,\frac{N-17}{14})$, the hole $8$ by $E(C,\frac{N-19}{10})$, and the hole $18$ by $E(A,\frac{N-3}{14}),E(B,N-1),E(C,\frac{N-9}{10})$ ($38$ links; each of $A$, $B$, $C$ is used twice). The joins between two pivots have slack $N-2a-1$. The other ten slacks~\eqref{eq:slack} are, by direct expansion, those of Table~\ref{tab:tenslacks}.
+\begin{table}[H]
+\centering\small
+\begin{tabular}{l c @{\qquad\quad} l c}
+\toprule
+join & slack & join & slack \\
+\midrule
+$P_0\to B$ & $18$ & $C\to P_9$ & $\frac{N+31}5$ \\[2pt]
+$B\to P_2$ & $16$ & $P_{17}\to A$ & $\frac{5N-85}7$ \\[2pt]
+$P_3\to A$ & $\frac{5N+13}7$ & $A\to B$ & $\frac{N^2-273N+320}{14}$ \\[2pt]
+$A\to P_5$ & $\frac{5N-1}7$ & $B\to C$ & $\frac{N^2-207N+332}{10}$ \\[2pt]
+$P_7\to C$ & $\frac{N+41}5$ & $C\to P_{19}$ & $\frac{N-19}5$ \\
+\bottomrule
+\end{tabular}
+\caption{The ten joins of the worked design that involve an extra speed.}\label{tab:tenslacks}
+\end{table}
+\noindent All are positive for $N\ge339$. The ends of the chain are $P_0$ and $P_{35}$, handled above. Hence \emph{$35$ speeds cover $(N,N-36)$, and $J(35,N-36)$ is false, for every $N\equiv59\pmod{70}$ with $N\ge339$}; this part needs no computer.
+
+\paragraph{Why it works (leading order; a description, not part of the proof).} Near the hole $h$ put $y=N^2\bigl(x-\frac{N}{N-h}\bigr)$. To leading order the gap between $P_{h-1}$ and $P_{h+1}$ is $-h\le y\le h$, and a speed~\eqref{eq:quad} is bad on intervals of half-width $\gamma/\alpha$ in $y$, placed according to $N$ modulo small numbers. A speed with $\gamma/\alpha>h$, centred at $0$, fills the gap at $h$ alone: $A$ at hole $4$ ($\gamma=14$), $C$ at hole $8$ ($\gamma=10$), and $B$ ($\gamma=1$) at hole $1$ with no room to spare at leading order. The gap at hole $18$ needs all three (Figure~\ref{fig:tree18}). So the holes $1,4,8$ each hang from hole $18$ by one speed: a tree on four holes with three edges. In general a tree on $r$ holes uses $r-1$ speeds; that is where the saved speed comes from. No single tree is known to work for every $N$, but refining $N$ modulo $2,3,5,7,11,13$ a working one is found in every residue class.
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[x=0.13cm,y=1cm,font=\footnotesize]
+\draw[->] (-33,0)--(26,0) node[right]{$y$};
+\foreach \x in {-30,-20,-10,0,10,20} {\draw (\x,0.07)--(\x,-0.07) node[below]{$\x$};}
+\draw[line width=4pt,gray!45] (-20.01,0)--(20.14,0);
+\node[below] at (0,-0.5) {gap at hole $18$: $[-20.01,\,20.14]$};
+\draw[thick,|-|] (-30.67,0.45)--(-0.84,0.45) node[midway,above]{$E(A,\frac{N-3}{14})$};
+\draw[thick,|-|] (-1.06,0.95)--(1.06,0.95) node[midway,above]{$E(B,N-1)$};
+\draw[thick,|-|] (0.61,0.45)--(22.31,0.45) node[midway,above]{$E(C,\frac{N-9}{10})$};
+\end{tikzpicture}\hspace{0.8cm}
+\begin{tikzpicture}[font=\footnotesize,every node/.style={circle,draw,inner sep=2pt,minimum size=6mm}]
+\node (r) at (0,1.2) {$18$}; \node (a) at (-1.8,0) {$4$}; \node (b) at (0,0) {$1$}; \node (c) at (1.8,0) {$8$};
+\draw (r)--node[draw=none,above left,inner sep=1pt]{$A$} (a);
+\draw (r)--node[draw=none,right,inner sep=1pt]{$B$} (b);
+\draw (r)--node[draw=none,above right,inner sep=1pt]{$C$} (c);
+\end{tikzpicture}
+\caption{Left: the widest gap of the worked design at $N=339$, in the coordinate $y$ (computed values, to two decimals); the three intervals overlap and cover it (the overlaps, of length about $0.22$ between $A$ and $B$ and $0.45$ between $B$ and $C$, are barely visible at this scale). Right: the tree. Each speed also fills one lower gap.}\label{fig:tree18}
+\end{figure}
+
+\subsection{All residue classes}
+The list contains $445$ designs (module \texttt{AllM/Cert000}--\texttt{Cert044}), each satisfying Lemma~\ref{lem:design}, with $4$ to $9$ holes, $17\,275$ links in all, moduli $M\le120\,120$ and starting values $b\le62\,939$. To show that they apply to every $N\ge731$ we use a tree. Its root is the residue class of all integers. For a residue class $e\bmod M$ let $\lambda(e,M)$ be its least member that is at least $731$. A node for that residue class, possibly restricted to $N<\eta$, is one of the following.
+\begin{itemize}[nosep]
+\item \emph{Split} by a prime $p$: $p$ children, for the residue classes $e+iM\pmod{Mp}$, $0\le i<p$, with the same restriction.
+\item \emph{Leaf}: a design labelled $(\nu,M_0,b_0)$, one for the residue class $N=b_0+M_0\ell$, with $M_0\mid M$, $e\equiv\nu\pmod{M_0}$ and $b_0\le\lambda(e,M)$.
+\item \emph{Threshold} $T$ (with $T\le\eta$ if restricted): a design as above with $b_0\le T$, which serves all $N\ge T$ of the residue class, and a child for the same residue class restricted to $N<T$.
+\item \emph{Empty}: only if restricted to $N<\eta$ with $\eta\le\lambda(e,M)$.
+\end{itemize}
+\begin{lemma}[Exhaustion]\label{lem:tree}
+If such a tree passes these conditions, then every $N\ge731$ is covered by one of its designs: at most $35$ integers above $N-36$ cover $(N,N-36)$.
+\end{lemma}
+\begin{proof}
+Induction on the tree: every $N\ge731$ in the residue class of a node, within its restriction, is served at the node or lies in the residue class of exactly one child; and $N\ge\lambda(e,M)\ge b_0$ at a leaf.
+\end{proof}
+\noindent The tree used has $875$ nodes: $152$ splits (by $2,3,5,7,11,13$, respectively $11,59,12,44,16,10$ times), $712$ leaf nodes, one threshold node and $10$ empty nodes; $445$ different designs are used, some at several leaves. The residue classes of different designs may overlap. The condition on the tree is decided in the Lean kernel (\texttt{AllM.tree\_ok}, \texttt{decide +kernel}), without running through the residues of a large modulus. The search that found the designs and the tree is not trusted and plays no part in the proof.
+
+
+\subsection{Proof of Theorem~\ref{thm:main}(\ref{it:many})}
+By Lemmas~\ref{lem:design} and~\ref{lem:tree}, for every $N\ge731$ at most $35$ integers above $N-36$ cover $(N,N-36)$. Adding some of the numbers $N-35,\dots,N-1$ if necessary, we get exactly $35$ distinct such integers, $\mathcal E_N$ say; a larger set still covers. (So the designs need not have distinct speeds.) Now let $k\ge35$ and $N\ge\max(731,2k+2)$. Starting at $k=35$, apply Lemma~\ref{lem:pad} repeatedly with $N$ fixed: from $j$ speeds and $m=N-j-1$ to $j+1$ speeds and $m-1$. The step needs $m>j+2$, that is $N>2j+3$, which holds while $2(j+1)+2\le N$. So $k$ distinct integers above $N-k-1$ cover $(N,N-k-1)$. The speeds added in these steps are $N-36,N-37,\dots,N-k$, the top elements of $[N-36]$; so the union of $[m]$ with the cover is, for every $k$, the same set $V_N=[N-36]\cup\mathcal E_N$ of $N-1$ speeds. Finally set $N=m+k+1$: the conditions $N\ge731$ and $N\ge2k+2$ are $m\ge730-k$ and $m\ge k+1$. For $k=35$ this is $m\ge695$; for $k\ge365$ the first condition follows from the second. \qed
+
+\noindent So the cases $k>35$ use no new sets of speeds: one set $V_N$, which keeps the block $[N-36]$, shuts $I_k(N-k-1)$ for every $35\le k\le\lfloor(N-2)/2\rfloor$. The numbers $731$ and $35$ are where this list of designs stops; they are not claimed optimal.
+
+\paragraph{The conjecture for the sets $V_N$.}\label{sec:notcounter}
+By Corollary~\ref{cor:thr}, if $m\ge195\,938=2\cdot313^2$ the conjecture holds for $[m]\cup W$ for every set $W$ of at most $35$ speeds. With $m=N-36$ and $W=\mathcal E_N$: for every $N\ge195\,974$ the set $V_N$ satisfies the conjecture, although it has no good time in $I_{35}(N-36)$. This is also in Lean (last clause of \texttt{AllM.early\_sharp}). The full version~\cite{Full} reports a wider range by a computation outside Lean.
+
+\section{Eight speeds: outline of the proof of Theorem~\ref{thm:main}(\ref{it:eight})}\label{sec:outline}
+\emph{This section is an outline, not a complete proof.} The proof is the Lean theorem \texttt{J8.J8\_main}; the companion~\cite{J8} gives a written proof by a route that differs in places. Below, Lemmas~\ref{lem:point}--\ref{lem:measure} and~\ref{lem:twogap} are proved in full; for Lemma~\ref{lem:local} the argument is given; Lemma~\ref{lem:exclude}(b) is argued here except for the goodness of seven or eight explicit speeds at explicit times, which is checked in the companion and in Lean; and the normal form, the limit, the searches and the certificates are only described: for these see the companion and the Lean sources. By Lemma~\ref{lem:mono} it suffices to treat $k=8$. So from here on $k=8$, $N=m+9$ and $I=I_8(m)$, and a set \emph{covers} $I$ if it covers $(N,m)$.
+
+\noindent Several letters used in this section have other meanings elsewhere in the paper; Table~\ref{tab:gloss} lists them.
+\begin{table}[H]
+\centering\small
+\begin{tabular}{l p{0.74\textwidth}}
+\toprule
+symbol & meaning in Section~\ref{sec:outline} \\
+\midrule
+$\cP$, $\cH$ & indices of the pivots and half-pivots used (a pivot is a speed $N-a$; this is not the interval or speed $P_a$ of Section~\ref{sec:allm}) \\
+$c$ & an index in $\{0,\dots,8\}$; a hole if $c\notin\cP$ \\
+$\xi$, $u$ & coordinates $\xi=N-1/t$ and, near $t_c$, $\xi=c+u/N$ \\
+$R(c)$, $L_c$ & limit gap and limit interval, in $u$ \\
+$I$, $J$ & the window $I_8(m)$; in Section~\ref{sec:excl} $J$ is a short interval (not the statement $J(k,m)$) \\
+$\mathcal B$, $A,B,C_1,D,E$ & the set of big speeds; names of particular speeds (not those of Section~\ref{sec:leaf}) \\
+$j,s,Q$ & index polynomial, step and quadratic speed of a data tuple (Definition~\ref{def:data}) \\
+$\cT$, $d$ & set of data of the limit; number of degenerate speeds \\
+$\Sigma_A$, $\Sigma_B$ & the lists of $455$ and $3$ families \\
+\bottomrule
+\end{tabular}
+\caption{Notation of Section~\ref{sec:outline}.}\label{tab:gloss}
+\end{table}
+
+\subsection{One family first}\label{sec:example}
+\emph{Why these speeds.} A speed $v$ with $m<v\le N$ is bad on an interval $E(v,1)$ around $1/v$ inside or at the edge of $I$. We call the nine speeds $N-a$ ($0\le a\le8$) \emph{pivots}. In the same way some odd speeds near $2N$ are bad around $2/v$: the \emph{half-pivots} $2N-2a-1$ ($1\le a\le7$). In the coordinate $\xi=N-1/t$, which maps $I$ onto $[0,\frac{8N}{N-1}]$, the time $t_c=1/(N-c)$ becomes the integer $c$, and the pivot $N-c$ is bad on an interval around $c$ of length about $2$. A potential cover uses some pivots and half-pivots; an index $c\in\{0,\dots,8\}$ whose pivot $N-c$ is missing is a \emph{hole}, and near $t_c$ a closed interval remains on which all chosen pivots and half-pivots are good: the \emph{gap} at $c$. (The companion calls these closed intervals themselves holes.) Near $t_c$ write $t_c(u)=1/(N-c-u/N)$, so that $\xi=c+u/N$; on this finer scale the gap at $c$ tends to a fixed interval $R(c)$, the \emph{limit gap}. The other speeds must cover the gaps, and those that matter in the limit turn out to be quadratic in $N$.
+
+\emph{The family.} Let $N\equiv14\pmod{84}$. Take the pivots $N-1,N-3,N-5,N-6$, the half-pivot $2N-15$, and
+\[
+ Q_1=\tfrac{(N-4)(N-10)}4,\qquad Q_2=\tfrac{(N-2)(N-8)}6,\qquad Q_3=\tfrac{N(N-7)}7
+\]
+(integers for these $N$): eight speeds. The holes are $0,2,4,7,8$. Here $R(2)=[-2,2]$, $R(4)=[-4,4]$, $R(7)=[-7,\frac72]$, $R(8)=[-4,8]$. As $N$ grows, near a hole $c$ each $Q_i$ is either good throughout, or bad on an interval of $u$ whose closure tends to a fixed \emph{limit interval} $L_c(Q_i)$. These are $L_2(Q_2)=[-6,6]$, $L_4(Q_1)=[-4,4]$, $L_7(Q_3)=[-7,7]$, $L_8(Q_2)=[-6,6]$, $L_8(Q_1)=[4,12]$ (and two at the hole $0$). So \emph{in the limit} the quadratics cover every limit gap $R(c)$, $c\ge1$:
+\[
+R(2)\subseteq L_2(Q_2),\quad R(4)=L_4(Q_1),\quad R(7)\subseteq L_7(Q_3),\quad R(8)\subseteq L_8(Q_2)\cup L_8(Q_1).
+\]
+Nevertheless, at finite $N$ the family is not a cover. A good time is $t=\frac{N+1}{N(N-6)}$. It lies in $I$: $t\ge\frac1N$ is clear, and $t\le\frac{N-1}{N(N-9)}$ because $(N-1)(N-6)-(N+1)(N-9)=N+15>0$. With the integers $Z_w$ shown, direct expansion gives $N(wt-Z_w)$:
+\begin{center}\small
+\begin{tabular}{l c c @{\qquad} l c c}
+\toprule
+$w$ & $Z_w$ & $N(wt-Z_w)$ & $w$ & $Z_w$ & $N(wt-Z_w)$ \\
+\midrule
+$N-1$ & $1$ & $\frac{6N-1}{N-6}$ & $2N-15$ & $1$ & $N-1-\frac{21}{N-6}$ \\
+$N-3$ & $1$ & $\frac{4N-3}{N-6}$ & $Q_1$ & $\frac{N-10}4$ & $\frac{(N-10)(3N-4)}{4(N-6)}$ \\
+$N-5$ & $1$ & $\frac{2N-5}{N-6}$ & $Q_2$ & $\frac{N-8}6$ & $\frac{(N-8)(5N-2)}{6(N-6)}$ \\
+$N-6$ & $1$ & $1$ & $Q_3$ & $\frac{N-7}7$ & $\frac{N(N-7)}{N-6}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+For $N\ge14$ all eight values lie in $[1,N-1]$, so all eight speeds are good at $t$. The speed $N-6$ gives exactly $1$: $t=t_7(u)$ with $u=-\frac{7N}{N+1}$, the left end of the gap at $7$, whose limit $-7$ is also the left end of $L_7(Q_3)$. At finite $N$ the bad interval of $Q_3$ near $t_7$ is $-\frac{7N(N-7)}{N^2-7}<u<\frac{7N(N-7)}{N^2+7}$, and it misses the left end of the gap by $\frac{42N^2}{(N+1)(N^2-7)}$ (Figure~\ref{fig:example}). \emph{So closed limit intervals that cover the limit gaps do not suffice for covers to persist}: the limit problem only produces candidates, which must then be excluded one by one. This is the first family of the companion's list of $455$.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.62cm,y=1cm,font=\footnotesize]
+\draw[->] (-8.4,0)--(8.4,0) node[right]{$u$};
+\foreach \x in {-8,-6,-4,-2,0,2,4,6,8} {\draw (\x,0.06)--(\x,-0.06) node[below]{$\x$};}
+\node[left] at (-8.6,0.45) {$N\to\infty$};
+\draw[line width=4pt,gray!45] (-7,0.25)--(3.5,0.25);
+\node[right] at (3.6,0.25) {$R(7)=[-7,\frac72]$};
+\draw[thick,{Bracket[]}-{Bracket[]}] (-7,0.7)--(7,0.7) node[midway,above]{$L_7=[-7,7]$ ($Q_3$)};
+\begin{scope}[yshift=-1.75cm]
+\draw[->] (-8.4,0)--(8.4,0) node[right]{$u$};
+\foreach \x in {-8,-6,-4,-2,0,2,4,6,8} {\draw (\x,0.06)--(\x,-0.06) node[below]{$\x$};}
+\node[left] at (-8.6,0.45) {$N=98$};
+\draw[line width=4pt,gray!45] (-6.9293,0.25)--(3.5179,0.25);
+\node[right] at (3.6,0.25) {gap: $[-6.93,\,3.52]$};
+\draw[line width=4pt,black] (-6.9293,0.25)--(-6.5047,0.25);
+\draw[thick,{Parenthesis[]}-{Parenthesis[]}] (-6.5047,0.7)--(6.4953,0.7) node[midway,above]{bad set of $Q_3$: $(-6.50,\,6.50)$};
+\draw[->] (-7.6,-0.75) node[below]{all eight speeds good on $[-6.93,-6.50]$}--(-6.75,0.15);
+\end{scope}
+\end{tikzpicture}
+\caption{The family above near the hole $7$, in the coordinate $u$ of $t_7(u)$. Top: the closed limit interval of $Q_3$ covers $R(7)$; both start at $-7$. Bottom, $N=98$: the open bad interval of $Q_3$ misses the left end of the gap; on the black piece, of length $\frac{42N^2}{(N+1)(N^2-7)}\approx0.42$, all eight speeds are good. Decimal values are rounded.}\label{fig:example}
+\end{figure}
+
+\subsection{Three lemmas on bad sets}
+\begin{lemma}[Point; \texttt{bad\_point}]\label{lem:point}
+Let $1\le q\le N$. A speed $w$ is bad at $1/q$ if and only if $q\mid w$.
+\end{lemma}
+\begin{proof}
+If $|w/q-z|<1/N$ with $z\in\ZZ$, then $|w-zq|<q/N\le1$, so $w=zq$. Conversely, if $q\mid w$ then $w/q\in\ZZ$.
+\end{proof}
+\begin{lemma}[Interval; \texttt{bad\_interval}]\label{lem:interval}
+Let $N\ge2$. If a speed $w$ is bad at every point of a closed interval of length $l>0$, then $l<2/(Nw)$.
+\end{lemma}
+\begin{proof}
+The bad set of $w$ is a disjoint union of open intervals $E(w,z)$ of length $2/(Nw)$. The closed interval is connected, so it lies in one of them, and a closed interval inside an open interval is shorter than it.
+\end{proof}
+\begin{lemma}[One-speed measure bound; companion Lemma~4.3; \texttt{J56.lemma5S}]\label{lem:measure}
+Let $N\ge2$, $w\ge1$, and let $J$ be a closed interval of length $\lambda\ge0$. The part of $J$ on which $w$ is bad has measure at most $\frac{2\lambda}N+\frac{2(N-2)}{N^2w}$.
+\end{lemma}
+\begin{proof}
+Multiply by $w$: the bad set becomes the $1$-periodic set $\{y:\nd y<1/N\}$, of measure $\beta=2/N$ per period, inside an interval of length $w\lambda=n+f$ with $n\in\ZZ_{\ge0}$ and $0\le f<1$. Its measure there is at most $n\beta+\min(f,\beta)$, which is at most $(n+f)\beta+\beta(1-\beta)$, both for $f\le\beta$ and for $f>\beta$. Divide by $w$.
+\end{proof}
+
+\subsection{Definitions and the normal form}
+For $N\ge34$ the only bad intervals of pivots and half-pivots that meet $I$ are $E(N-a,1)$ and $E(2N-2a-1,2)$; in the coordinate $\xi$ they are $(a-1+\frac{a-1}{N-1},\,a+1-\frac{a+1}{N+1})$ and $(a+\frac{a}{2N-1},\,a+1-\frac{a+1}{2N+1})$. For a set of speeds let $\cP$ be the set of indices $a$ of its pivots and $\cH$ that of its half-pivots; the holes are the $c\in\{0,\dots,8\}\setminus\cP$. For $(\cP,\cH)$ satisfying the condition of Lemma~\ref{lem:nf}(b) below, which is what we use, the gap at the hole $c$ is the set of $t_c(u)$ with
+\[
+ -\frac{cN}{z_LN+1}\le u\le\frac{cN}{z_RN-1},
+\]
+where $z_L=2$ if $c-1\in\cH$ and $z_L=1$ otherwise, and $z_R=2$ if $c\in\cH$ and $z_R=1$ otherwise. So $R(c)=[-c/z_L,\,c/z_R]$, and $R(0)=\{0\}$. A speed $v$ is \emph{big} if $v>m(N-2)/8$. The threshold is chosen so that a speed which is not big has at most one bad interval meeting $I$: the distance between consecutive bad intervals, $\frac{N-2}{Nv}$, is then at least the length $\frac8{mN}$ of $I$. Big speeds, on the other hand, are bad on little of $I$ (Lemma~\ref{lem:measure}).
+
+\begin{lemma}[Normal form; \texttt{J8.normal\_form}]\label{lem:nf}
+Let $N\ge297$. If some set of at most eight speeds covers $I$, then there are $\cP\subseteq\{0,\dots,8\}$, $\cH\subseteq\{1,\dots,7\}$ and a set $\mathcal B$ of big speeds with $|\cP|+|\cH|+|\mathcal B|\le8$ such that:
+\begin{enumerate}[label=(\alph*),nosep]
+\item the pivots $N-a$ ($a\in\cP$), the half-pivots $2N-2a-1$ ($a\in\cH$) and $\mathcal B$ together cover $I$;
+\item for each $0\le c\le7$: $c\in\cP$ or $c+1\in\cP$ or $c\in\cH$;
+\item for each $w\in\mathcal B$ there are holes $c<c'$ and integers $j<j'$ such that $E(w,j)$ meets the gap at $c$ and $E(w,j')$ meets the gap at $c'$;
+\item for each hole $c$ some $w\in\mathcal B$ is divisible by $N-c$;
+\item at every point of every gap some $w\in\mathcal B$ is bad.
+\end{enumerate}
+\end{lemma}
+\noindent \emph{Idea of proof} (full proof: companion and Lean). A speed which is not big and is needed in the cover can be replaced by a pivot or is a half-pivot, because otherwise it is bad in $I$ only where some pivot is. A big speed whose bad intervals meet no gap is deleted; one whose bad intervals meet exactly one gap, say at $c$, is replaced by the pivot $N-c$, which is bad on that whole gap. For (b): if $c,c+1\notin\cP$ and $c\notin\cH$, the big speeds alone cover a $\xi$-segment of length $1$; by Lemma~\ref{lem:measure} each covers $\xi$-length less than $32/m$, and $8\cdot32/m<1$. Part (d) is Lemma~\ref{lem:point} at $t_c$.
+
+\subsection{Quadratic speeds}
+\begin{lemma}[Two gaps]\label{lem:twogap}
+In Lemma~\ref{lem:nf}(c) put $n=j'-j$, $\rho_0=j(N-c)-w$ and $\rho_1=j'(N-c')-w$. Then
+\[
+ j=\frac{n(N-c')+\rho_0-\rho_1}{c'-c},\qquad w=j(N-c)-\rho_0 .
+\]
+\end{lemma}
+\begin{proof}
+The second identity is the definition of $\rho_0$. The definitions give $j(N-c)-\rho_0=w=(j+n)(N-c')-\rho_1$; solve for $j$.
+\end{proof}
+\noindent Since $|w-j/t|<1$ and $|1/t-(N-c)|\le c/(N-1)$ at a point $t$ of $E(w,j)$ in the gap, $|\rho_0|<1+jc/(N-1)$; similarly for $\rho_1$.
+
+
+\begin{definition}[Data; \texttt{J8.Data}, \texttt{J8.Admissible}]\label{def:data}
+\emph{Data} are integers $(c_0,c_1,n,\rho_0,\rho_1)$ with $0\le c_0<c_1\le8$ and $n\ge1$. They define the \emph{step} $s=(c_1-c_0)/n$ and the polynomials in the variable $N$
+\[
+ j(N)=\frac{N-c_1+(\rho_0-\rho_1)/n}{s},\qquad Q(N)=j(N)(N-c_0)-\rho_0 ;
+\]
+$Q$ is quadratic with leading coefficient $1/s$, and it is used only at integers $N$ at which $j(N)$ is an integer. By Lemma~\ref{lem:twogap}, each big speed in Lemma~\ref{lem:nf} equals $Q(N)$ for the data $(c,c',j'-j,\rho_0,\rho_1)$, with $j(N)=j$. Below, $j(c)$ and $Q(c)$ mean the values of these polynomials at the number $c\in\{0,\dots,8\}$ substituted for $N$.
+\begin{itemize}[nosep]
+\item Given $\cP$, the \emph{class} of the data is the set of holes $c$ with $(c-c_0)/s\in\ZZ$.
+\item For $c$ in the class, the \emph{residue} is $r_c=-Q(c)$. It is a constant: it depends on the data (through the polynomial $Q$) and on $c$, but not on $N$. The \emph{limit interval} is $L_c=[(r_c-1)s,\,(r_c+1)s]$.
+\item The polynomial $Q$ together with the class is the \emph{type} of the data. Different data of the same type give the same speeds, residues and limit intervals.
+\item The \emph{mask} of the data is the set of residues of $N$ modulo $2520$ at which $j(N)$ is an integer ($c_1-c_0\le8$ divides $2520$).
+\item The data are \emph{admissible} for $(\cP,\cH)$ if $c_0,c_1$ are holes, $r_c\in\ZZ$ for every $c$ in the class, the mask is nonempty, and $L_{c_0}$ meets $R(c_0)$ and $L_{c_1}$ meets $R(c_1)$.
+\end{itemize}
+\end{definition}
+
+\begin{lemma}[One quadratic near one gap; \texttt{local\_good}, \texttt{local\_bad}, \texttt{local\_centre}]\label{lem:local}
+Fix data and a hole $c$, let $N$ run through the integers with $j(N)\in\ZZ$, and put $w=Q(N)$. For all sufficiently large $N$:
+\begin{enumerate}[label=(\roman*),nosep]
+\item if $c$ is not in the class, then $w$ is good at $t_c(u)$ for every $|u|\le9$;
+\item if $c$ is in the class and $\varepsilon>0$, then (for $N$ large depending on $\varepsilon$) every $u$ with $|u|\le9$ at which $w$ is bad at $t_c(u)$ satisfies $(r_c-1)s-\varepsilon\le u\le(r_c+1)s+\varepsilon$;
+\item if $N-c$ divides $w$, then $c$ is in the class and $r_c=0$.
+\end{enumerate}
+\end{lemma}
+\noindent\emph{Argument.} Put $\lambda=j(N)+(c-c_0)/s$. Since $j(N)-j(c)=(N-c)/s$, one has $Q(N)=\lambda(N-c)-r_c$ identically, and hence
+\[
+ N\bigl(w\,t_c(u)-\lambda\bigr)=\frac{\lambda u-r_cN}{N-c-u/N}.
+\]
+As $\lambda=N/s+O(1)$, the right side is bounded for $|u|\le9$ and tends to $u/s-r_c$ uniformly. If $c$ is not in the class, $\lambda$ is at distance at least $1/8$ from $\ZZ$, so $w$ is good for large $N$. If $c$ is in the class, $\lambda\in\ZZ$, $w$ is bad exactly where the right side has absolute value less than $1$, and this set tends to $|u-r_cs|<s$; Lean uses only the inclusion~(ii). Part~(iii) follows from (i) at $u=0$ with Lemma~\ref{lem:point}, and from $w\equiv-r_c\pmod{N-c}$. \qed
+
+\subsection{The limit and the finite problem}
+Let $(\cP,\cH)$ satisfy Lemma~\ref{lem:nf}(b) and let $\cT$ be a finite set of admissible data. Its \emph{size} is $|\cP|+|\cH|+|\cT|$. It is a \emph{limit cover} (Lean: \texttt{WeakCover}) if for every hole $c\ge1$ the limit intervals $L_c$ of the members whose class contains $c$ cover $R(c)$ (nothing is asked at $c=0$). It satisfies the \emph{mask condition} if the masks of its members have a common residue; these common residues are the \emph{admissible residues} of the family. It is \emph{range-minimal} if no member can be removed with the rest still a limit cover. It has a \emph{centre} at the hole $c$ if some member has $c$ in its class and $r_c=0$ (then, by the identity above, $N-c$ divides that speed). For $N$ whose residue modulo $2520$ is admissible, the \emph{family} $(\cP,\cH,\cT)$ is the set of speeds $N-a$ ($a\in\cP$), $2N-2a-1$ ($a\in\cH$) and $Q(N)$ for the data in $\cT$. In the lists below a family means $\cP$, $\cH$ and the \emph{types} of the members of $\cT$.
+
+\begin{lemma}[Limit configuration; \texttt{J8.limit\_config}, \texttt{limit\_of\_covers}]\label{lem:limit}
+Suppose that for infinitely many $N$ some set of at most eight speeds covers $I$. Then there are $\cP,\cH$ as in Lemma~\ref{lem:nf}(b), a finite set $\cT$ of admissible data with pairwise distinct types, an integer $d\ge0$ and an integer $0\le\bar N<2520$ such that $|\cP|+|\cH|+|\cT|+d\le8$; $\cT$ is a limit cover; $j(\bar N)\in\ZZ$ for every member of $\cT$; if $d=0$, then $\cT$ has a centre at every hole, including $0$; and for infinitely many $N\equiv\bar N\pmod{2520}$ there is a cover as in Lemma~\ref{lem:nf} with these $\cP,\cH$ whose big speeds are the $Q(N)$ for the data in $\cT$ together with $d$ further big speeds, called \emph{degenerate}.
+\end{lemma}
+\noindent \emph{Idea of proof} (full proof: companion and Lean). For a big speed $w$ the number $N^2/w$ lies in a bounded range. Where its limit along the failures is positive, $j/N$ is bounded, hence so are $n,\rho_0,\rho_1$, and on a subsequence $w$ is one fixed polynomial $Q(N)$. Where the limit is $0$ (the degenerate speeds), the part of each gap on which $w$ is bad has $u$-measure tending to $0$. So, by Lemma~\ref{lem:local}(i),(ii), a point of some $R(c)$ outside all the closed limit intervals would have, for large $N$, a neighbourhood in the gap covered only by degenerate speeds, which is impossible. Centres come from Lemma~\ref{lem:nf}(d) and Lemma~\ref{lem:local}(iii). Lean takes the limit along an ultrafilter. This step is why no value of $m_0$ is obtained.
+
+\begin{lemma}[Finite classification; \texttt{J8\_no\_six}, \texttt{J8\_lists}, \texttt{empty\_types}]\label{lem:lists}
+Let $(\cP,\cH)$ be as in Lemma~\ref{lem:nf}(b). If $\cT\neq\emptyset$ is a limit cover by admissible data with the mask condition, its size is at least $7$. If it is moreover range-minimal, then: if its size is $7$, it is one of a list $\Sigma_B$ of three families (Table~\ref{tab:sigmaB}); if its size is $8$ and it has a centre at every hole, it is one of a list $\Sigma_A$ of $455$ families. If $\cT=\emptyset$ is a limit cover and $|\cP|+|\cH|\le8$, then $\cP=\{1,\dots,8\}$ and $\cH=\emptyset$.
+\end{lemma}
+\noindent The first statements are searches evaluated by the Lean kernel in generated modules, with soundness and completeness proved in Lean; the programs that generated the modules need not be trusted. The searches are not reproduced here. The last statement holds because a hole $c\ge1$ would leave $R(c)$, of positive length, uncovered. The list $\Sigma_A$ is in the Lean sources and in the companion's data file.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{c l l l l}
+\toprule
+ & $\cP$ ($\cH=\emptyset$) & $N$ & quadratic speed & data $(c_0,c_1,n,\rho_0,\rho_1)$ \\
+\midrule
+(a) & $\{1,3,5,7\}$ & $1\ (12)$ & $A=\frac{(N-2)(N-7)}6$ & $(2,8,1,0,-1)$ \\[3pt]
+ & & & $B=\frac{(N-4)(N-9)}4$ & $(0,4,1,-9,0)$ \\[3pt]
+ & & & $C_1=\frac{(N-1)(N-6)}6$ & $(0,6,1,-1,0)$ \\
+\midrule
+(b) & $\{1,3,5,6,7\}$ & $1\ (12)$ & $A$ & as in (a) \\[3pt]
+ & & & $B$ & as in (a) \\
+\midrule
+(c) & $\{1,3,5,6,7\}$ & $3\ (12)$ & $E=\frac{(N-2)(N-9)}6$ & $(2,8,1,0,1)$ \\[3pt]
+ & & & $D=\frac{(N-4)(N-7)}4$ & $(0,4,1,-7,0)$ \\
+\bottomrule
+\end{tabular}
+\caption{The list $\Sigma_B$ (each family is the pivots $N-a$, $a\in\cP$, with the quadratic speeds shown). In all three the holes without a centre are $0$ and $8$.}\label{tab:sigmaB}
+\end{table}
+
+\subsection{Excluding the listed families}\label{sec:excl}
+\begin{lemma}[Exclusion; \texttt{J8.certSA}, \texttt{J8.sevenSB}]\label{lem:exclude}
+\begin{enumerate}[label=(\alph*),nosep]
+\item For each family $F$ of $\Sigma_A$ and all sufficiently large $N$ with admissible residue, the speeds of $F$ do not cover $I$.
+\item For each family $G$ of $\Sigma_B$, all sufficiently large $N$ with admissible residue and every speed $v$, the speeds of $G$ together with $v$ do not cover $I$.
+\end{enumerate}
+\end{lemma}
+\noindent (a) For a family and an admissible residue, a \emph{good-time certificate} is a time $t$, a rational function of $N$, with integers $Z_w$, polynomials in $N$, such that $t\in I$ and $1\le N(wt-Z_w)\le N-1$ for each speed $w$ of the family, so that all are good at $t$. The Lean kernel checks one for each of the $455$ families and each admissible residue, for $N\ge2520$. (The time in Section~\ref{sec:example} is such a certificate.)
+
+(b) \emph{Argument.} Let $N\equiv1\pmod{12}$ for (a), (b) of Table~\ref{tab:sigmaB} and $N\equiv3\pmod{12}$ for (c), and let
+\[
+U=\{N-1,N-3,N-5,N-6,N-7\}\cup\begin{cases}\{A,B,C_1\}&(N\equiv1),\\ \{E,D\}&(N\equiv3),\end{cases}
+\]
+so that $G\subseteq U$. Put $t_0=\frac1N$, $t_8=\frac1{N-8}$, and
+\[
+\begin{aligned}
+N\equiv1:&\quad t_*=\tfrac{N-1}{N(N-9)},\quad J=\Bigl[\tfrac{N^2-N+6}{N(N-2)(N-7)},\ \tfrac{N^2-5N-4}{N(N-4)(N-9)}\Bigr],\\
+N\equiv3:&\quad t_*=\tfrac{N+1}{N(N-7)},\quad J=\Bigl[\tfrac{N^2-3N+4}{N(N-4)(N-7)},\ \tfrac{N^2-3N-6}{N(N-2)(N-9)}\Bigr].
+\end{aligned}
+\]
+These lie in $I$, and $J$ has length $\frac{80N-\kappa}{N(N-2)(N-4)(N-7)(N-9)}$ with $\kappa=272$, resp.\ $240$. All speeds of $U$ are good at $t_0$, $t_8$, $t_*$ and on all of $J$, for large $N$. (This is a list of polynomial inequalities, written out in~\cite{J8}, Lemma~9.1, and checked in Lean for $N\ge127$; it is not repeated here.)
+
+Suppose that $G$ together with $v$ covers $I$. Then $v$ is bad at every time of $I$ at which $G$ is good, hence at $t_0$, $t_8$, $t_*$ and on all of $J$. By Lemma~\ref{lem:point} at $t_0$ and $t_8$, both $N$ and $N-8$ divide $v$. They are coprime, as $N$ is odd; so $v=iN(N-8)$ with $i\ge1$. By Lemma~\ref{lem:interval} applied to $J$, the length of $J$ is less than $2/(Nv)$; for large $N$ this gives $8i<N-9$, resp.\ $8i<N-7$. But then $vt_*=iN+\frac{8i}{N-9}$, resp.\ $vt_*=iN-\frac{8i}{N-7}$, is at distance at least $\frac1N$ from every integer: $v$ is good at $t_*$, a contradiction.
+
+\paragraph{Assembly (\texttt{J8\_of\_certs}, \texttt{J8\_main}).} Suppose covers by at most eight speeds exist for infinitely many $N$, and take Lemma~\ref{lem:limit}. If $\cT=\emptyset$, then $\cP=\{1,\dots,8\}$ (Lemma~\ref{lem:lists}), and the hole $0$ needs a big speed divisible by $N$ (Lemma~\ref{lem:nf}(d)), a ninth speed. Otherwise the size is $7$ or $8$. Size $7$: no proper subset of $\cT$ is a limit cover (it would be empty, which needs $|\cP|=8$, or have size at most $6$), so the family is in $\Sigma_B$, and the cover is that family with at most one further speed. Size $8$: then $d=0$, so there is a centre at every hole; either $\cT$ is range-minimal and the family is in $\Sigma_A$, or a range-minimal proper subset gives a family of $\Sigma_B$ and the cover is that family with one further speed. In each case Lemma~\ref{lem:exclude} gives a good time for large $N$ of the sequence, a contradiction. So covers exist for only finitely many $N$ (\texttt{J8\_no\_cover}), which is the case $k=8$ of Theorem~\ref{thm:main}(\ref{it:eight}). \qed
+
+\paragraph{Eight and nine.} The number eight enters mainly through the finite problem: with at most eight speeds, a limit configuration coming from covers either has $\cT=\emptyset$, and then no speed is left for the hole $0$, or leads to a listed family, each of which has good times, for $\Sigma_B$ even after any one further speed is added. The proof shows this family by family and gives no structural reason why eight is the last number with this property. With nine speeds, Proposition~\ref{prop:nine} has consecutive bad intervals overlapping at every $N$ of its residue class (all slacks in Table~\ref{tab:chain} are positive).
+
+\paragraph{Relation to the companion.} The Lean proof differs from~\cite{J8} in some thresholds ($N\ge2520$ for the certificates, there $2535$; $N\ge127$ in Lemma~\ref{lem:exclude}(b), there $27$), in assuming the mask condition when excluding size at most $6$, in the search variant that is proved complete, in some constants, and in using only one of the two inclusions of Lemma~\ref{lem:local}(ii). No full comparison has been made and this list may be incomplete.
+
+\section{At most seven speeds: outlines for Theorem~\ref{thm:main}(\ref{it:six}), (\ref{it:seven})}\label{sec:small}
+\emph{These outlines are not proofs.} All statements are in Lean. Where written arguments exist: for $J(1)$, $J(2)$ and three speeds the full version~\cite{Full} has written proofs (for three speeds with a search for $m\le25$ evaluated by the Lean kernel); for four and five speeds it has only an \emph{outline} written from the Lean proofs, with finite parts left to the kernel; for six speeds only a \emph{summary} of the Lean case division; no complete hand-written proof for six speeds accompanies the paper; for $J(7,m)$, $8\le m\le40$, there is only Lean.
+
+\emph{$J(1)$} is elementary: if $N\nmid w$ take $t=1/N$; otherwise $w\ge m$, and $t=\frac1N+\frac1{Nw}\in I_1(m)$ has $wt\equiv\frac1N$. \emph{$J(2)$:} the case of three speeds and Lemma~\ref{lem:mono} give $m\ge4$, and $m=2,3$ are direct; no novelty is claimed for $J(1)$, $J(2)$. \emph{Three speeds:} the time $1/(m+i)$, $i\le4$, lies in the window and works unless $m+i$ divides a speed; speeds at most $m(m+2)/3$ are divisible by at most one such modulus and are bad on at most one subinterval, larger speeds on short intervals only. Two or three large speeds fail by lengths ($m\ge26$, resp.\ $m\ge10$); one large speed is handled by moving right from a base time that the small speeds miss, with a congruence argument; $m\le25$ is an exact search. \emph{Four and five speeds:} with base times $1/(m+i)$, call a speed $v$ simple if $kv\le m(m+k-1)$ and big otherwise; the new case, two big speeds, uses a covering lemma for two speeds. The ranges $m\ge29$ ($k=4$) and $m\ge104$ ($k=5$) have case arguments, the remaining $m\ge k$ are kernel-evaluated searches; these thresholds are not claimed minimal. \emph{Six speeds:} simple means $6v\le m(m+5)$. For $6\le m\le140$ the cases not covered by written Lean arguments are kernel-evaluated searches; for $m\ge141$ there are written Lean proofs, one of which uses a finite table independent of $m$, also evaluated by the kernel. The consequence $\ML([m]\cup\{w_1,\dots,w_6\})\ge\frac1{m+7}$ is not a separate Lean declaration. \emph{$J(7,m)$, $8\le m\le40$} (\texttt{J7.jat7\_x\_range}): a kernel-evaluated search with a soundness proof and no assumed bound on the speeds. No other part of Theorem~\ref{thm:main} uses it.
+
+\section{Open problems}\label{sec:open}
+\begin{question}\label{q:transition}
+What is $K_-\in\{9,\dots,35\}$? Is $K_-=9$, or is there a $k\ge9$ for which $J(k,m)$ holds for infinitely many $m$ and fails for infinitely many $m$?
+\end{question}
+\noindent For $9\le k\le34$ we know that $J(k,m)$ fails infinitely often, and we do not know whether it also holds infinitely often. Relatedly: can Theorem~\ref{thm:main}(\ref{it:eight}) be proved with an explicit $m_0$?
+
+\begin{question}\label{q:interval}
+Is the set of $k$ for which $J(k)$ holds (for every $m\ge k$) an interval $\{1,\dots,K\}$?
+\end{question}
+\noindent Lemma~\ref{lem:mono} gives $J(k+1)\Rightarrow J(k,m)$ for every $m\ge k+2$, so only the cases $m=k,k+1$ are missing.
+
+\begin{question}\label{q:eight}
+Do $J(7)$ and $J(8)$ hold, that is, $J(7,m)$ for every $m\ge7$ and $J(8,m)$ for every $m\ge8$?
+\end{question}
+\noindent Both hold for all sufficiently large $m$, with no explicit bound, and $J(7,m)$ holds for $8\le m\le40$. We do not know $J(7,7)$, any particular $m\ge41$ for $k=7$, or any particular range of $m$ for $k=8$.
+
+\begin{question}\label{q:least}
+What is the least $m\ge35$ at which $J(35,m)$ fails, and for which larger $m$ does it hold?
+\end{question}
+\noindent It fails for every $m\ge695$. Below $695$ it fails at least at $m=233$ (Section~\ref{sec:nine}); at $m=343$ and $m=658$ (Theorem~\ref{thm:main}(\ref{it:nine}) with $\ell=1,2$, $N=m+36$); and at $m=303,373,\dots,653$, in steps of $70$ (the worked design of Section~\ref{sec:leaf}). This list is not complete: we have not listed all values below $695$ reached by the other designs or by padding. We do not know the least such $m$, nor whether $J(35,m)$ holds for any $m$ between its least failure and $694$.
+
+\begin{question}
+Can the hypothesis $\varphi(q)\ge9k-1$ of Theorem~\ref{thm:many} be removed, or the constant $9$ lowered?
+\end{question}
+\noindent Since $\varphi(m+1)\le m$, the hypothesis cannot allow $k$ larger than $(m+1)/9$.
+
+\section{Prior work}\label{sec:prior}
+Search dates and what was read are recorded in more detail in the full version~\cite{Full}. The searches had weak indexing, and a negative search is weak evidence. Two items on \texttt{preprints.org}, 202611.1765 and 202611.1941, could not be read. \emph{In a limited search (30 November 2026) we found no earlier statement of the window form for $k\ge3$, nor of its failure for all large $m$.} Below, \cite{A} is an unrefereed, computer-assisted repository (commit \texttt{b1b7374f}, 26 November 2026), whose draft \texttt{paired-converse.pdf} states that it was prepared with OpenAI Codex; ``large $n$'' means with no stated threshold. A \emph{$j$-replacement} replaces $j$ elements of $[n-1]$ by distinct integers $\ge n$; it is tight if its $\ML$ equals $1/n$. Table~\ref{tab:claims} summarises overlaps for the conjecture; none of the drafts or computations of others in it was verified by us, and a case not listed is not thereby new.
+\begin{table}[b]
+\centering\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.50\textwidth} >{\raggedright\arraybackslash}p{0.43\textwidth}}
+\toprule
+consequence for the conjecture for $[m]\cup W$, with $k$ distinct extra speeds above $m$ & known or claimed by others \\
+\midrule
+$k=1$ & classical value~\cite{L,LZ} \\
+$\max W<(m+1)(m+2)/k$ & follows from \cite{T}, Lemma~5.1(i), with pigeonhole \\
+$k=3$, speeds $\ge m+4$, $m\ge4$ & claimed~\cite{A} (our reading) \\
+$k=4$, speeds $\ge m+5$, $m\ge2$ & claimed~\cite{A} (our reading); $4\le m\le19$ computed~\cite{P} \\
+any fixed $k$ (including $4,5,6$ and $k\le8$), large $m$ & claimed~\cite{A} (our reading; not checked by us) \\
+$k\le2$; or $m+k\le17$; or $\max W\le1.9(m+k)$ & claimed~\cite{Si} \\
+\bottomrule
+\end{tabular}
+\caption{Overlaps for the consequences for the conjecture. They do not concern the window statement.}\label{tab:claims}
+\end{table}
+
+\emph{One and two speeds.} The value of $\ML([m]\cup\{w\})$ is $1/(m+1)$ if $m+1\nmid w$, and $i/(i(m+1)+1)$ if $w=i(m+1)$ (Theorem~7 of~\cite{L}, attributed to~\cite{LZ}). This concerns the value, not a time in $I_1(m)$; in the authors' preprint (revised September 2003), which we read for this statement, the proof uses times in $I_1(m)$. We did not compare it with the published article or its erratum~\cite{LZe}. \emph{$J(2)$ is not claimed as new:} \cite{R} states, for every $p\ge3$ and any two positive integer speeds, that some $t\in[\frac1{p+2},\frac1p]$ keeps both at distance at least $\frac1{p+2}$. With $m=p-1$ this interval lies in $I_2(m)$ and $[m]$ is good on it, so under our deduction it gives all of $J(2)$. We have not verified the note (it reports a complete Lean proof; we neither re-checked the proof nor built the files); our Lean proof does not use it.
+
+\emph{Small speeds and three speeds.} The time $1/q$ is good unless some speed is divisible by $q$ (classical; compare~\cite{GW}, Lemma~2.2). By Table~\ref{tab:claims}, row~2 (argument in~\cite{Full}), our results on three or more speeds, including Theorem~\ref{thm:many}, have content for $\ML$ only for sets with a larger speed; the test times for Theorem~\ref{thm:many} refine those for Lemma~5.1(ii) of~\cite{T}. Theorem~3 of \texttt{paired-converse.pdf} classifies the tight three-replacements, $n\ge8$; by our reading (our inference; proof not checked by us) its argument gives $\ML\ge1/n$ for all of them. \emph{This three-speed consequence is therefore claimed before and not presented as new.} We found no window statement there. Its Corollary~2 states a classification of tight $j$-replacements for $j\le c\,(n/\log n)^{1/3}$, large $n$, and the repository claims, for $j\le c\,n/\log\log n$ and large $n$, a classification implying the conjecture-level conclusion for large $m$. \cite{P}, Section~12.2, reports computations covering $4\le m\le46$ (new speeds at least $m+4$), with an analogue for three replacements, $8\le n\le50$. Related tools: for two inserted speeds \cite{R} works on $[\frac1{m+3},\frac1{m+1}]$ with a length estimate, a displaced time $\frac1q\pm\frac1{qc}$ and a finite loop, and our finite search for three speeds uses the same stopping scheme; two times, one displaced from a base time $1/q$, appear in~\cite{P}, Theorem~6.2, and are used in our case of one large speed. \cite{B} treats deletions above $2n/3$ with insertions in $[n,2n]$.
+
+\emph{Four to six speeds.} \cite{P}, Section~12.2, reports an exact computation (not certified in Lean) over all four-replacements for $9\le n\le24$: each has a time with all distances larger than $1/n$, except the tight set $\{2,4,\dots,16\}$. \cite{A} states more (\texttt{four-replacements/main.tex} with \texttt{four.tex}, and \texttt{equality/equality.tex}); by our reading the two give $\ML\ge1/n$ for all four-replacements with $n\ge7$, that is, every $m\ge2$. We have not checked these drafts, and the deduction is ours. \emph{So this part of the four-speed consequence is claimed before and not presented as new.} The $c\,n/\log\log n$ claim (constants not specified) would imply the consequences for four, five and six distinct new speeds for large $m$ (we have not checked it). We found no explicit statement for five speeds and all $m$, nor the window statements $J(4)$, $J(5)$ (28 November). We did not find $J(6)$ (28 and 29 November), nor on 28 November an explicit statement of $\ML\ge1/(m+7)$ for six further speeds and all $m\ge6$; no search has been devoted to six speeds since its proof was completed, and no separate one was made for $J(7,m)$, $8\le m\le40$.
+
+\emph{Fixed intervals can fail.} The interval of~\cite{R} fails for three inserted speeds ($p=3$; $4,6,10$ on $[\frac16,\frac13]$); this is no counterexample to $J(3,2)$, whose window $[\frac16,\frac5{12}]$ contains the good time $\frac38$. In a remark after Proposition~5.3 of~\cite{P} (speeds $1,2,3$ deleted, $n=8$) the closed bad intervals of the inserted $9,11,14$ cover the fixed window $[\frac1{16},\frac18]$, different from ours, although a good time exists elsewhere. So limits of fixed-interval arguments have been observed before. For the failure for all large $m$ we found no earlier statement (limited search above). Related: if $\ML(V)\le\frac1n$ then $V$ contains a multiple of every $r\in[n-1]$ (\cite{Z}, version~3, Lemma~5.3). Covering residue classes by finitely many explicit constructions is a standard device; we claim nothing for it as a method.
+
+\emph{Eight speeds and limits.} The consequence for the conjecture ($k\le8$, large $m$) is not presented as new; the content is the window statement. Limit arguments here are not new: by their abstracts (all we read for this comparison), \cite{GK} shows that the accumulation points of the $n$-th Lonely Runner spectrum are exactly the $(n-1)$-st spectrum, and \cite{Kr} proves Kravitz's sharpened conjecture for $n=4,6$ when one speed is much faster than the others. We claim nothing new for compactness, for classifying limit configurations, or for computer-checked certificates as methods.
+
+\emph{Claims of late November 2026.} \cite{Si} (version 1.0.1, 29 November; no sign of refereeing seen) claims the conjecture for up to $18$ runners (at most $17$ speeds), and for a set $V$ of $n$ speeds whenever $\max V\le1.9n$ or $|V\cap[n]|\ge n-2$. We read the record page, the repository front page and, in a copy of the paper, the abstract and the statements on one- and two-entry modifications; we checked no proofs, programs or Lean files. For $V=[m]\cup W$, $k'=|W\setminus[m]|$, $n=m+k'$ one has $|V\cap[n]|\ge n-k'$. So these claims contain the conjecture-level consequences of this paper in every instance with $k'\le2$, with $m+k'\le17$, or with $\max V\le1.9n$, including instances of Theorem~\ref{thm:many} and Corollaries~\ref{cor:log}--\ref{cor:allm} and the consequences for $\ML$ of Theorem~\ref{thm:main}. They concern the conjecture, not the window statement. The front page of~\cite{S17} (all we read) claims the $17$-runner bound for $16$ speeds of which at least ten lie in $[16]$.
+
+\emph{Other times, few runners, surveys.} Theorem~\ref{thm:many} is partly covered by earlier work and announcements: by~\cite{T} when all extra speeds are small, and for large $m$, without explicit constants, by the claim of~\cite{A}, which announces a classification with closely related times $p/r+x/(nr)$. What we add is an explicit hypothesis and threshold and a short self-contained proof of this special case; we did not search the literature separately for the one-speed lemma on which it rests, and do not claim it is new. Corollaries~\ref{cor:five} and~\ref{cor:allm} are not claimed new in every range, and no separate literature search was made for them. Corollary~\ref{cor:allm} uses nine and ten runners~\cite{Tr}, building on~\cite{Ro} (eight runners); five speeds are in~\cite{BHK}, six in~\cite{BS}, fewer see~\cite{PS}. For~\cite{Tr,Ro} we relied on journal and arXiv abstract pages and did not check proofs or computations. Further structured families are surveyed in~\cite{PS}; speeds bounded by about $2n$ are treated in~\cite{T,BP}. \cite{Ri} studies how many rounds of the slowest runner are needed before loneliness (by their account one suffices for up to four moving speeds, and not for five); for integer speeds including $1$ one round is the whole period, so those results neither imply nor follow from ours.
+
+\section{Verification and use of AI}\label{sec:status}
+``Lean'' means a Lean~4 proof checked by the kernel, with no \texttt{sorry} and with axioms among \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The proofs were developed in incremental builds. On 30 November and 1 December 2026 all $6109$ modules of the packaged Lean tree were compiled from a fresh copy of the project sources on the same machine, with already built Mathlib packages; Mathlib was not rebuilt, its compiled files were trusted, and no other person or machine has built the package. Lean's replay tool \texttt{leanchecker}, which is not an independent checker, was run on $30$ of these modules only (all exit code~$0$); no full replay was run. All reviews were AI passes; none was a line-by-line review of the Lean development, and several parts of the text, including this version, have had no separate review. \emph{No human has checked the proofs, and nothing has been refereed.} Lean checks its own statements, not the text of this paper or of the companion~\cite{J8}; statements of the papers were compared with the Lean statements by an AI pass. The record of builds, controls and reviews is the file \texttt{VERIFICATION.md}, in the repository with the code at \repo.
+
+\paragraph{Use of AI.} All proofs, programs, Lean code, reviews and text of this paper and of the companion were produced by AI systems (Anthropic's Claude models) at the direction of the author, V.~Bonfioli, from whom the questions and research directions came and who takes responsibility for the contents. No human has checked the proofs. Cited results of others are their authors' work.
+
+\appendix
+\section{Many speeds at other times}\label{sec:many}
+These results are not about the window. They are used above to show that failing sets satisfy the conjecture. They are proved by hand in the full version~\cite{Full} and are in Lean (Corollary~\ref{cor:allm} with cited cases as hypotheses).
+\begin{theorem}[$k$ speeds, other times]\label{thm:many}
+Let $m,k\ge1$ and suppose that $\varphi(q)\ge 9k-1$ for every integer $q\in(m,m+k]$, where $\varphi$ is Euler's function. Then for every set $W$ of at most $k$ positive integers, $\ML([m]\cup W)\ge\frac1{|[m]\cup W|+1}$.
+\end{theorem}
+\noindent\emph{Outline.} One reduces to $|W|=k$ with $W$ disjoint from $[m]$, and puts $N=m+k+1$. If no speed of $W$ is divisible by $N$, the time $1/N$ is good. So assume one is. For a modulus $q\in(m,m+k]$ let $\theta_q=\frac{N-q}{qNm}$ and let $A_q$ be the set of residues $a$ coprime to $q$ such that every $i\le m$ with $ia\equiv-1\pmod q$ has $2i\le m$. The speeds of $[m]$ are good on the segments $[\frac aq+\theta_q,\frac aq+2\theta_q]$, $a\in A_q$, of total length $|A_q|\theta_q$. Call $w$ a \emph{small multiple} of $q$ if $q\mid w$ and $w(N-q)<qm$. A speed which is not a small multiple of $q$ is bad on length at most $4q\theta_q/N$ of these segments. One has $\varphi(q)\le2|A_q|+k$, so the hypothesis gives $|A_q|\ge4k$ and $4kq<|A_q|N$. Hence, if some $q$ has no small multiple in $W$, the $k$ speeds cannot cover the segments. Otherwise choose a small multiple $w(q)\in W$ for each of the $k$ moduli. No speed is a small multiple of two of them, so $q\mapsto w(q)$ is injective, hence onto the $k$-element set $W$. Since no small multiple of $q$ is divisible by $N$, no element of $W$ would be divisible by $N$, contrary to the assumption. So this case does not occur. \qed
+
+\begin{corollary}\label{cor:thr}
+The hypothesis of Theorem~\ref{thm:many} holds whenever $m\ge 2(9k-2)^2$. For $k=1,2,3$ it holds for all $m\ge 18,60,90$ respectively, and none of these three numbers can be lowered by one as a uniform threshold for this totient hypothesis (this says nothing about the conclusion).
+\end{corollary}
+\begin{corollary}\label{cor:log}
+Let $m\ge1$ and let $W$ be a finite set of positive integers with $9|W|\,(\lfloor\log_2m\rfloor+2)\le m$. Then the conjecture holds for $[m]\cup W$.
+\end{corollary}
+\begin{corollary}\label{cor:five}
+Let $m\ge1$, let $W$ be a finite set of positive integers and let $k'=|W\setminus[m]|$. If $k'\le5$ and $k'\le m$, then the conjecture holds for $[m]\cup W$.
+\end{corollary}
+\begin{corollary}\label{cor:allm}
+Let $W$ be a finite set of positive integers with $|W|\le5$. The conjecture holds for $[m]\cup W$ for every $m\ge4$, using in addition only the case of nine speeds (ten runners) proved in~\cite{Tr}. It holds for every $m\ge1$ if one uses in addition the cases of three to eight speeds (four to nine runners) from~\cite{BHK,BS,PS,Ro,Tr}; for the case of seven speeds~\cite{Ro} we found an arXiv version and no journal publication (search of 28 November 2026). In Lean both statements are conditional theorems which take the cited cases as hypotheses.
+\end{corollary}
+\noindent With the case $k=6$ of Theorem~\ref{thm:main}(\ref{it:six}) the argument for Corollary~\ref{cor:five} applies also when $k'=6\le m$; this extension is not a Lean declaration. See Section~\ref{sec:prior} for the overlap of these corollaries with claims of others.
+
+\section{Late good times alone are elementary}\label{sec:late}
+Let $N\ge3$, $2\le e\le N-1$ and $V=[N]\setminus\{e\}$, a set of $N-1$ speeds. \emph{If every speed of $V$ is good at $t$, then $\nd{et}<1/N$; so no $t\in[0,\frac{N-1}{eN})$ is good for $V$.} Indeed, if two of $0,t,\dots,(N-1)t$ are within $1/N$ modulo $1$, then $\nd{it}<1/N$ for some $1\le i\le N-1$, so $i=e$; otherwise the $N$ arcs between them all equal $1/N$, so $t=a/N$ with $\gcd(a,N)=1$ and the speed $N\in V$ is bad. And $1$ is bad on $[0,\frac1N)$, while $\nd{et}\ge1/N$ for $\frac1N\le t<\frac{N-1}{eN}$. For $e=2$ there is no good time before about $1/2$. (For $2e\le N$ the value of $\ML(V)$ is known: Theorem~18 of Liu's survey~\cite{L}, with its parameter $s$ equal to $1$, which we read in the author's copy, gives $\ML(V)=2/D$, where $D$ is the least integer $\ge N+e+1$ coprime to $e$.) So a statement that some set of $N-1$ speeds has no good time up to a given point means little unless it says which speeds are kept; with only $[m]$ kept, taking $e=m+1$ gives this up to $\frac{N-1}{(m+1)N}$.
+
+These sets do \emph{not} make a window fail when $m\ge k$ ($N=m+k+1$): if $[m]\subseteq[N]\setminus\{e\}$, $e\le N-1$, then $e>m\ge k$, so $2e\ge N+1$, and $t=\frac{N+1}{(e+1)N}$ lies in $I_k(m)$ (as $\frac{N+1}{e+1}\le\frac{N+1}{m+2}\le\frac{N-1}{m}$) and is good for all of $[N]\setminus\{e\}$: $1\le vtN\le N-1$ for $v<e$, and $N+1\le vtN\le\frac{N(N+1)}{e+1}\le 2N-1$ for $e<v\le N$. For $e=m+1$ the elementary argument above excludes the window only up to $\frac{N-1}{(m+1)N}$, and there is a good time in the remaining piece.
+
+\newpage
+\section{The Lean development}\label{sec:lean}
+Module namespaces are given without the common prefix \texttt{LRSpectrumFull} (the \texttt{J8} declarations are in the namespace \texttt{J8}). The full version has a longer table.
+\begin{center}\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.53\textwidth} >{\raggedright\arraybackslash}p{0.415\textwidth}}
+\toprule
+declaration & content \\
+\midrule
+\texttt{J12.JStatement\_one}, \texttt{JStatement\_two}; \texttt{J3.J3}; \texttt{J45.J4}; \texttt{J56.J5}; \texttt{J6.J6} & Theorem~\ref{thm:main}(\ref{it:six}), $k=1,\dots,6$ \\
+\texttt{J7.jat7\_x\_range} & Theorem~\ref{thm:main}(\ref{it:seven}) \\
+\texttt{J8.J8\_main} & Theorem~\ref{thm:main}(\ref{it:eight}), $k=8$ \\
+\texttt{PX.thresholds\_sets} & the two sets of $k$; this gives $J(7,m)$ for all large $m$ \\
+\texttt{PX.two\_thresholds\_eight} & $K_+=8$, $9\le K_-\le35$ \\
+\texttt{J9.cover\_fam}, \texttt{Wfam\_card}, \texttt{Wfam\_gt} & Proposition~\ref{prop:nine} \\
+\texttt{J9.J\_fails\_at}, \texttt{J\_fails\_infinitely\_often}, \texttt{not\_JStatement} & Theorem~\ref{thm:main}(\ref{it:nine}) \\
+\texttt{PX.lrc\_Wfam\_all} & the conjecture for $V_9(\ell)$, all $\ell\ge0$ \\
+\texttt{AllM.J\_fails\_all\_large\_m}, \texttt{J35\_fails}, \texttt{J\_fails\_every\_m} & Theorem~\ref{thm:main}(\ref{it:many}) \\
+\texttt{J9.cover\_pad\_raw}; \texttt{J12.JAt\_step} & Lemmas~\ref{lem:pad}, \ref{lem:mono} \\
+\texttt{ThmK.lrc\_union2} & Theorem~\ref{thm:many} (hypothesis $9k\le\varphi(q)+1$) \\
+\texttt{ThmK.totient\_large2}, \texttt{phi1}, \texttt{phi2}, \texttt{phi3}, \texttt{K1b\_lrc\_union} & Corollary~\ref{cor:thr} \\
+\texttt{ThmKLog.lrc\_union\_log} & Corollary~\ref{cor:log} \\
+\texttt{ThmKLog.lrc\_union\_outside}, \texttt{lrc\_union\_five\_all} & Corollary~\ref{cor:five} (the second is the case $|W|\le5$, $m\ge5$) \\
+\texttt{PX.cor\_allm\_four}, \texttt{cor\_allm} & Corollary~\ref{cor:allm}, conditional on the cited cases \\
+\bottomrule
+\end{tabular}
+\end{center}
+That the thresholds $18,60,90$ cannot be lowered is an unnamed kernel-checked \texttt{example} in \texttt{ThmK/Axioms2}. Lemma~\ref{lem:twogap} has no declaration of its own. Not in Lean: the texts of the papers and of~\cite{J8}, the cited results of other authors, the deductions from their work in Section~\ref{sec:prior}, the value of $\ML$ quoted from~\cite{L}, the extension to $k'=6$ after Corollary~\ref{cor:allm}, and the set identity of Section~\ref{sec:nine} that extends the conjecture statement to $k\ge10$.
+
+\paragraph{Reproducing.} Toolchain \texttt{leanprover/lean4:v4.30.0}; Mathlib commit \texttt{c5ea00351c28e24afc9f}\allowbreak\texttt{0f84379aa41082b1188f}. The release lists $18$ audit modules (prefix \texttt{LRSpectrumFull.}):
+\begin{center}\footnotesize\ttfamily
+AllM.Axioms \quad AllM.EarlyAxioms \quad AllM.Controls \quad J3.Axioms \quad J12.Axioms \quad J45.AxiomsLarge\\
+J56.Axioms5Hand \quad J56.Axioms5 \quad J6.Axioms6 \quad ThmK.Axioms2 \quad J9.Axioms \quad J9.FamAxioms\\
+ThmKLog.Basic \quad ThmKLog.SmallK \quad PX.Axioms \quad PX.Six \quad J7.AxiomsFinal \quad J8.AxiomsFinal
+\end{center}
+Of these, $17$ print axiom lists; \texttt{AllM.Controls} holds negative controls and prints nothing. The audit of the fresh build read the printouts of those $17$ and of two further modules that also print (\texttt{NearestInteger} and \texttt{J8.Run.Table}): $19$ modules, $163$ printouts, none with an axiom other than the three above. Build instructions are in the release \texttt{README.md}; a plain \texttt{lake build} builds in parallel and needs far more memory than a $24$\,GB machine has.
+
+\section{The main Lean statements, verbatim}\label{sec:verbatim}
+The following declarations are copied character for character from the Lean sources (\texttt{lean/LRSpectrumFull/} in the release); only the Unicode symbols are typeset by \LaTeX. Documentation comments and proofs are omitted: each theorem is quoted up to the \texttt{:=~by} that opens its proof. \texttt{JAt k m w} is the conclusion of $J(k,m)$ for the speeds $w_0,\dots,w_{k-1}$, with $N$ written as $m+k+1$. Subtraction of natural numbers in Lean stops at $0$; in \texttt{J\_fails\_at} the hypotheses exclude this, and in the condition $730-k\le m$ it does not change the meaning.
+\par\medskip\noindent{\footnotesize File \texttt{NearestInteger.lean}, lines 30--31; namespace \texttt{LRSpectrumFull}.}
+\begin{Verbatim}[fontsize=\footnotesize]
+noncomputable def nearestIntDist (x : ℝ) : ℝ :=
+  min (Int.fract x) (1 - Int.fract x)
+\end{Verbatim}
+\par\medskip\noindent{\footnotesize File \texttt{J9/AllK.lean}, lines 10--12; namespace \texttt{LRSpectrumFull.J9}.}
+\begin{Verbatim}[fontsize=\footnotesize]
+def JAt (k m : ℕ) (w : Fin k → ℕ) : Prop :=
+  ∃ t : ℝ, 1 / ((m : ℝ) + k + 1) ≤ t ∧ t ≤ ((m : ℝ) + k) / ((m : ℝ) * ((m : ℝ) + k + 1)) ∧
+    ∀ i, 1 / ((m : ℝ) + k + 1) ≤ nearestIntDist ((w i : ℝ) * t)
+\end{Verbatim}
+\par\medskip\noindent{\footnotesize File \texttt{J9/AllK.lean}, lines 15--16; namespace \texttt{LRSpectrumFull.J9}.}
+\begin{Verbatim}[fontsize=\footnotesize]
+def JStatement (k : ℕ) : Prop :=
+  ∀ m : ℕ, k ≤ m → ∀ w : Fin k → ℕ, (∀ i, 0 < w i) → JAt k m w
+\end{Verbatim}
+\par\medskip\noindent{\footnotesize File \texttt{J8/Main.lean}, lines 18--20; namespace \texttt{J8}.}
+\begin{Verbatim}[fontsize=\footnotesize]
+theorem J8_main :
+    ∃ m0 : ℕ, ∀ m : ℕ, m0 ≤ m → ∀ w : Fin 8 → ℕ, (∀ i, 0 < w i) →
+      LRSpectrumFull.J9.JAt 8 m w := by
+\end{Verbatim}
+\par\medskip\noindent{\footnotesize File \texttt{J9/AllK.lean}, lines 104--107; namespace \texttt{LRSpectrumFull.J9}.}
+\begin{Verbatim}[fontsize=\footnotesize]
+theorem J_fails_at (k s : ℕ) (hk : 9 ≤ k) (hs : 2 * k + 2 ≤ 315 * s + 64) :
+    k ≤ 315 * s + 64 - k - 1 ∧
+    ∃ w : Fin k → ℕ, Function.Injective w ∧ (∀ i, 315 * s + 64 - k - 1 < w i) ∧
+      ¬ JAt k (315 * s + 64 - k - 1) w := by
+\end{Verbatim}
+\par\medskip\noindent{\footnotesize File \texttt{AllM/Main.lean}, lines 48--49; namespace \texttt{LRSpectrumFull.AllM \textup{(with} \texttt{LRSpectrumFull.J9} \textup{opened)}}.}
+\begin{Verbatim}[fontsize=\footnotesize]
+theorem J_fails_all_large_m (k m : ℕ) (hk : 35 ≤ k) (h1 : k + 1 ≤ m) (h2 : 730 - k ≤ m) :
+    ∃ w : Fin k → ℕ, Function.Injective w ∧ (∀ i, m < w i) ∧ ¬ JAt k m w := by
+\end{Verbatim}
+\par\medskip\noindent{\footnotesize File \texttt{PX/Eight.lean}, lines 15--22; namespace \texttt{LRSpectrumFull.PX \textup{(with} \texttt{LRSpectrumFull.J9} \textup{opened)}}.}
+\begin{Verbatim}[fontsize=\footnotesize]
+theorem two_thresholds_eight :
+    ∃ Kp Km : ℕ, Kp = 8 ∧ 9 ≤ Km ∧ Km ≤ 35 ∧
+      (∀ k : ℕ, 1 ≤ k →
+        ((∃ M : ℕ, ∀ m : ℕ, M ≤ m →
+            ∀ w : Fin k → ℕ, (∀ i, 0 < w i) → JAt k m w) ↔ k ≤ Kp)) ∧
+      (∀ k : ℕ, 1 ≤ k →
+        ((∃ M : ℕ, ∀ m : ℕ, M ≤ m →
+            ¬ ∀ w : Fin k → ℕ, (∀ i, 0 < w i) → JAt k m w) ↔ Km ≤ k)) := by
+\end{Verbatim}
+\paragraph{Build resources.} From \texttt{VERIFICATION.md}, for the build of the $6109$ modules from a fresh copy: one machine with $10$ cores and $24$\,GB of memory, with already built Mathlib packages; one \texttt{lake build} call per module in each lane, mostly two to six lanes at a time, under a private scheduler that is not part of the package. The log runs from 30 November 23:31 to 1 December 08:40. This span includes switches of scheduler (the run was interrupted and resumed, keeping finished files) and used parallel lanes; it is not the time of a build one module at a time, and we give none. The largest sampled peak of one module was $6452$\,MB (\texttt{J3/Fin03}); sampling can miss short peaks. Logged free disk space was $24$ to $29$\,GB; afterwards the project's build folder measured about $0.86$\,GB and the cloned package folder about $7.4$\,GB (apparent size).
+
+{\footnotesize
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+\bibitem{Wi} J.~M.~Wills, \emph{Zwei S\"atze \"uber inhomogene diophantische Approximation von Irrationalzahlen}, Monatsh.\ Math.\ \textbf{71} (1967), 263--269.
+\bibitem{Cu} T.~W.~Cusick, \emph{View-obstruction problems}, Aequationes Math.\ \textbf{9} (1973), 165--170.
+\bibitem{Full} V.~Bonfioli, \emph{Eight added speeds, but not nine: a time window for lonely runners (full version)}, full version of the present text, 1 December 2026; at \repo.
+\bibitem{A} Alswek123 (GitHub account name), \emph{lonely-runner-two-replacements}, GitHub repository, \url{https://github.com/Alswek123/lonely-runner-two-replacements}, commit \texttt{b1b7374f} (26 November 2026), in particular \texttt{four-replacements/} and \texttt{equality/equality.tex}; unrefereed. The same repository contains \texttt{four-replacements/paired-converse.pdf}, \emph{A converse for sparse tight lonely runner modifications}, research draft, 26 November 2026, at the same commit.
+\bibitem{BHK} T.~Bohman, R.~Holzman and D.~Kleitman, \emph{Six lonely runners}, Electron.\ J.\ Combin.\ \textbf{8}(2) (2001), \#R3.
+\bibitem{BS} J.~Barajas and O.~Serra, \emph{The lonely runner with seven runners}, Electron.\ J.\ Combin.\ \textbf{15} (2008), \#R48.
+\bibitem{Ro} M.~Rosenfeld, \emph{The lonely runner conjecture holds for eight runners}, arXiv:2509.14111v2 (2025).
+\bibitem{Tr} T.~Trakulthongchai, \emph{Nine and ten lonely runners}, Electron.\ J.\ Combin.\ \textbf{33}(2) (2026), \#P2.46, doi:10.37236/14972.
+\bibitem{BP} T.~Bohman and F.~Peng, \emph{Coprime mappings and lonely runners}, arXiv:2109.09860.
+\bibitem{B} R.~Besson, \emph{A converse to the Goddyn--Wong acceleration theorem, II: uniform multipliers, prime-power witnesses, and the window $[n,2n]$}, Zenodo record 21393876 (16 July 2026), \url{https://zenodo.org/records/21393876}; unrefereed.
+\bibitem{GW} L.~Goddyn and E.~B.~Wong, \emph{Tight instances of the lonely runner}, Integers \textbf{6} (2006), \#A38.
+\bibitem{L} D.~D.-F.~Liu, \emph{From rainbow to lonely runner: a survey on coloring parameters of distance graphs}, Taiwanese J.\ Math.\ \textbf{12} (2008), no.~4, 851--871 (we consulted the author's copy).
+\bibitem{LZ} D.~D.-F.~Liu and X.~Zhu, \emph{Fractional chromatic number and circular chromatic number for distance graphs with large clique size}, J.\ Graph Theory \textbf{47} (2004), 129--146.
+\bibitem{LZe} D.~Liu and X.~Zhu, Erratum to the preceding article, J.\ Graph Theory \textbf{48} (2005), 329--330.
+\bibitem{P} Y.~J.~Peng, \emph{Deletions, replacements and rescaled blocks in the lonely runner problem: Lean-verified results and an exact census}, Zenodo record 24363090 (19 November 2026, version 1), doi:10.5281/zenodo.24363090; unrefereed.
+\bibitem{PS} G.~Perarnau and O.~Serra, \emph{The Lonely Runner Conjecture turns 60}, arXiv:2409.20160v3.
+\bibitem{R} 1337isnot1337 (GitHub account name), \emph{solved-conjectures}, GitHub repository, \url{https://github.com/1337isnot1337/solved-conjectures}, folder \texttt{results/lonely-runner-two-insertions}; unrefereed, accessed 28 November 2026.
+\bibitem{T} T.~Tao, \emph{Some remarks on the lonely runner conjecture}, arXiv:1701.02048.
+\bibitem{Z} Y.~Zhang, \emph{Tight instances of the Lonely Runner Conjecture: one-entry modifications and the growth of speeds}, arXiv:2608.13599v3; preprint.
+\bibitem{Ri} L.~Rifford, \emph{On the time for a runner to get lonely}, arXiv:2111.13688v2.
+\bibitem{J8} V.~Bonfioli, \emph{The window statement for eight speeds holds for all large $m$. Proof document (computer-assisted; the theorem is also verified in Lean)}, companion to this paper, 1 December 2026; at \repo.
+\bibitem{Si} D.~H.~Silver, \emph{Unconditional computer-assisted proofs and Lean 4 verification of the lonely runner conjecture up to 18 runners}, Zenodo record 24662550, version 1.0.1 (dated 29 November 2026), doi:10.5281/zenodo.24662550; repository \url{https://github.com/silverdavi/lonely-runner}; accessed 30 November 2026.
+\bibitem{S17} claude-make-no-mistakes (GitHub account name), \emph{lonely-runner-17-search}, GitHub repository, \url{https://github.com/claude-make-no-mistakes/lonely-runner-17-search}, front page accessed 30 November 2026.
+\bibitem{GK} V.~Giri and N.~Kravitz, \emph{The structure of Lonely Runner spectra}, arXiv:2304.01462 (version 4, 30 March 2025).
+\bibitem{Kr} N.~Kravitz, \emph{Barely lonely runners and very lonely runners}, arXiv:1912.06034.
+\end{thebibliography}}
+
+\end{document}

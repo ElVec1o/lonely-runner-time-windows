@@ -1,0 +1,7 @@
+LRSpectrumFull.J7.NegWrongLevel
+LRSpectrumFull.J8.Neg.NegCert
+LRSpectrumFull.J8.Neg.NegCover
+LRSpectrumFull.J8.Neg.NegCoverFam
+LRSpectrumFull.J8.Neg.NegKeys
+LRSpectrumFull.J8.Neg.NegSeven
+LRSpectrumFull.J8.Neg.NegSigma
