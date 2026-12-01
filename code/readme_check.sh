@@ -8,7 +8,7 @@ for t in $(grep -oE '(Theorem|Corollary|Conjecture) ([0-9]+|A)\b' README.md | tr
   echo "$txt" | grep -qw -- "${t//_/ }" || bad "README names ${t//_/ }, not found in paper.pdf or paper_short.pdf"; done
 # 2. version line
 for f in paper/paper.tex paper/paper_short.tex; do grep -qF '\date{1 December 2026}' $f || bad "version line in $f"; done
-grep -q 'Version 1\.0\.0, 2026-12-01' README.md || bad "version line in README"
+grep -q 'Version 1\.0\.1, 2026-12-01' README.md || bad "version line in README"
 # 3. top-level entries appear in the file map
 for e in $(ls -A | grep -vxE '\.git|_out'); do grep -qF -- "$e" README.md || bad "top-level $e not in README"; done
 # 4. paths: every path in \texttt{...} of the papers, and every code/ lean/ paper/ path in README and VERIFICATION.md

@@ -2,7 +2,7 @@
 
 ## Current state (1 December 2026)
 
-Version 1.0.0 (2026-12-01), repository github.com/ElVec1o/lonely-runner-time-windows. Nothing has been refereed, no human has checked the proofs, and all reviews were AI
+Version 1.0.1 (2026-12-01; changes from 1.0.0: DOI printed, one credit corrected in the short paper; no Lean file changed, and the build facts below refer to the same Lean tree), repository github.com/ElVec1o/lonely-runner-time-windows. Nothing has been refereed, no human has checked the proofs, and all reviews were AI
 passes.
 
 **Rebuild from a fresh copy.** All 6109 modules of the Lean tree in `lean/` (the files of `lean/BUILD_ORDER.txt`) were

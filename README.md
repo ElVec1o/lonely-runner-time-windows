@@ -1,7 +1,7 @@
 # Eight added speeds, but not nine: a time window for lonely runners
 
-Author: Vico Bonfioli. Version 1.0.0, 2026-12-01 (both papers are dated 1 December 2026). Not refereed.
-Repository: github.com/ElVec1o/lonely-runner-time-windows. DOI: 10.5281/zenodo.24721141 (all versions); 10.5281/zenodo.24721142 (v1.0.0; that archive predates the printing of the DOI in the papers).
+Author: Vico Bonfioli. Version 1.0.1, 2026-12-01 (both papers are dated 1 December 2026). Not refereed.
+Repository: github.com/ElVec1o/lonely-runner-time-windows. DOI: 10.5281/zenodo.24721141 (all versions); 10.5281/zenodo.24721142 (v1.0.0, which predates the printing of the DOI in the papers).
 
 ## Status in one paragraph
 
@@ -98,7 +98,7 @@ HEURISTIC evidence only.
 
 ### Withdrawals and retractions
 
-Version 1.0.0 is the first version of this repository, so no released claim of it has been withdrawn. The author's
+Version 1.0.0 was the first version of this repository. Version 1.0.1 corrects a credit in the short paper: the three-speed example (4, 6, 10) showing the limit of a prescribed-interval method is due to the note of 1337isnot1337 (the full paper already said so). No mathematical claim has been withdrawn. The author's
 retraction registry (not part of the repository) was read on 30 November 2026 and had no entry about the results above.
 In earlier drafts, before version 1.0.0, a proposition and a density theorem were removed.
 
@@ -115,7 +115,7 @@ files, and no review has compared the two. Lean does not check the text of the c
 |---|---|
 | README.md | this file |
 | LICENSE | CC-BY-4.0 |
-| CITATION.cff | citation data (version 1.0.0) |
+| CITATION.cff | citation data (version 1.0.1) |
 | .gitignore | ignores build output |
 | VERIFICATION.md | current verification state (rebuild, acceptance checks, replay spot check), then a condensed record of earlier reviews and builds |
 | paper/ | paper_short.tex, paper_short.pdf (short version, the main paper); paper.tex, paper.pdf (full version); J8.tex, J8.pdf (companion) |
