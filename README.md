@@ -1,7 +1,7 @@
 # Eight added speeds, but not nine: a time window for lonely runners
 
 Author: Vico Bonfioli. Version 1.0.1, 2026-12-01 (both papers are dated 1 December 2026). Not refereed.
-Repository: github.com/ElVec1o/lonely-runner-time-windows. DOI: 10.5281/zenodo.24721141 (all versions); 10.5281/zenodo.24721142 (v1.0.0, which predates the printing of the DOI in the papers).
+Repository: github.com/ElVec1o/lonely-runner-time-windows. DOI: 10.5281/zenodo.24721141 (all versions); 10.5281/zenodo.24721483 (v1.0.1); 10.5281/zenodo.24721142 (v1.0.0, which predates the printing of the DOI in the papers).
 
 ## Status in one paragraph
 
